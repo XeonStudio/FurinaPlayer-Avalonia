@@ -1,0 +1,27 @@
+## Build Results
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Tt]est[Rr]esults/
+
+## Visual Studio & JetBrains Rider
+.vs/
+*.user
+*.userosscache
+*.sln.docstates
+.idea/
+*.suo
+
+## Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+## NuGet
+*.nupkg
+*.snupkg
+project.lock.json
+project.assets.json
+
+## Keep Lib Native & Reference Assemblies
+!/lib/*.dll

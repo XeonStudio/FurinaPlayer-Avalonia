@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EchoDspTests/EchoDspTests.csproj" />
+    <Project Path="src/FurinaPlayer.Avalonia/FurinaPlayer.Avalonia.csproj" />
+    <Project Path="src/SonicWave.Audio/SonicWave.Audio.csproj" />
+    <Project Path="src/SonicWave.Core/SonicWave.Core.csproj" />
+  </Folder>
+</Solution>
