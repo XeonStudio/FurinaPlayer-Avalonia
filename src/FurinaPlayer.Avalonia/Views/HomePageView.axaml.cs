@@ -1,12 +1,10 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using FurinaPlayer.Avalonia.ViewModels;
-using SonicWave.Core.Models;
+using FurinaPlayer.Core.Models;
 
 namespace FurinaPlayer.Avalonia.Views;
 
@@ -72,9 +70,14 @@ public partial class HomePageView : UserControl
         }
     }
 
-    private void OnToggleViewClick(object? sender, RoutedEventArgs e)
+    private void OnContinuePlayingClick(object? sender, RoutedEventArgs e)
     {
-        Vm?.ToggleView();
+        Vm?.ContinuePlaying();
+    }
+
+    private void OnOpenQueueClick(object? sender, RoutedEventArgs e)
+    {
+        Vm?.OpenQueue();
     }
 
     private async void OnRefreshClick(object? sender, RoutedEventArgs e)
@@ -85,30 +88,63 @@ public partial class HomePageView : UserControl
         }
     }
 
+    private void OnShuffleQueueClick(object? sender, RoutedEventArgs e)
+    {
+        Vm?.GenerateShuffleQueue();
+    }
+
+    private void OnStatArtistsClick(object? sender, RoutedEventArgs e)
+    {
+        Vm?.NavigateToPage(PageKind.Songs);
+    }
+
+    private void OnStatAlbumsClick(object? sender, RoutedEventArgs e)
+    {
+        Vm?.NavigateToPage(PageKind.Albums);
+    }
+
+    private void OnStatTracksClick(object? sender, RoutedEventArgs e)
+    {
+        Vm?.NavigateToPage(PageKind.Songs);
+    }
+
+    private void OnStatFoldersClick(object? sender, RoutedEventArgs e)
+    {
+        Vm?.NavigateToPage(PageKind.Settings);
+    }
+
+    private void OnActivityPlayedClick(object? sender, RoutedEventArgs e)
+    {
+        Vm?.SelectActivityTab("played");
+    }
+
+    private void OnActivityAddedClick(object? sender, RoutedEventArgs e)
+    {
+        Vm?.SelectActivityTab("added");
+    }
+
+    private void OnShuffleRecommendationsClick(object? sender, RoutedEventArgs e)
+    {
+        Vm?.ShuffleRecommendations();
+    }
+
     private void OnPlayTrackClick(object? sender, RoutedEventArgs e)
     {
         if (sender is Button { Tag: Track track })
         {
             Vm?.PlayTrack(track);
         }
-    }
-
-    private async void OnDeleteTrackClick(object? sender, RoutedEventArgs e)
-    {
-        if (sender is Button { Tag: Track track })
+        else if (sender is Button { Tag: HomeRankedTrackItem ranked })
         {
-            if (Vm != null)
-            {
-                await Vm.RemoveTrackAsync(track);
-            }
+            Vm?.PlayTrack(ranked.Track);
         }
     }
 
-    private void OnTrackDoubleTapped(object? sender, TappedEventArgs e)
+    private void OnPlayAlbumClick(object? sender, RoutedEventArgs e)
     {
-        if (Vm?.SelectedTrack != null)
+        if (sender is Button { Tag: HomeAlbumCardItem albumItem })
         {
-            Vm.PlayTrack(Vm.SelectedTrack);
+            Vm?.PlayAlbum(albumItem.Album);
         }
     }
 }

@@ -21,22 +21,6 @@ Furina Player（芙宁娜音乐播放器）新一代 **Avalonia 11 原生架构�
 
 ---
 
-## 🖼️ 界面渲染效果
-
-| 经典液态玻璃歌词页 | Audition DAW 实时监测页 |
-| :---: | :---: |
-| ![Classic Lyrics](docs/screenshots/avalonia_playing_classic.png) | ![Audition DAW](docs/screenshots/avalonia_playing_audition.png) |
-
-| PowerPoint 演示主题页 | ECHO 40-Pass DSP 工作台 |
-| :---: | :---: |
-| ![PowerPoint](docs/screenshots/avalonia_playing_powerpoint.png) | ![DSP](docs/screenshots/avalonia_dsp.png) |
-
-| 实时音频波形与 A-B 编辑器 | 音乐曲库首页 (液态玻璃) |
-| :---: | :---: |
-| ![Audio Editor](docs/screenshots/avalonia_editor.png) | ![Home Library](docs/screenshots/avalonia_home.png) |
-
----
-
 ## ✨ 三大可切换正在播放视图
 
 通过右上角模式选择器实现 1 键无感热切换：
@@ -104,9 +88,9 @@ Furina Player（芙宁娜音乐播放器）新一代 **Avalonia 11 原生架构�
 dotnet build FurinaPlayer.Avalonia.slnx -c Release
 ```
 
-### 运行单元测试套件（40 项全部通过）
+### 运行单元测试套件
 ```powershell
-dotnet run --project src/EchoDspTests/EchoDspTests.csproj
+dotnet run --project src/FurinaPlayerDspTests/FurinaPlayerDspTests.csproj -c Release
 ```
 
 ### 启动播放器

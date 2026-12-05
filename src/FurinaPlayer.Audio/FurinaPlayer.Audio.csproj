@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>FurinaPlayer.Audio</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <TargetFramework>net8.0-windows10.0.22621.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup />
+  <ItemGroup>
+    <Reference Include="NAudio.Core">
+      <HintPath>$(MSBuildThisFileDirectory)..\..\lib\NAudio.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="NAudio">
+      <HintPath>$(MSBuildThisFileDirectory)..\..\lib\NAudio.dll</HintPath>
+    </Reference>
+    <ProjectReference Include="..\FurinaPlayer.Core\FurinaPlayer.Core.csproj" />
+    <Reference Include="NAudio.WinMM">
+      <HintPath>$(MSBuildThisFileDirectory)..\..\lib\NAudio.WinMM.dll</HintPath>
+    </Reference>
+    <Reference Include="NAudio.Wasapi">
+      <HintPath>$(MSBuildThisFileDirectory)..\..\lib\NAudio.Wasapi.dll</HintPath>
+    </Reference>
+    <Reference Include="LibVLCSharp">
+      <HintPath>$(MSBuildThisFileDirectory)..\..\lib\LibVLCSharp.dll</HintPath>
+    </Reference>
+    <Reference Include="WinRT.Runtime">
+      <HintPath>$(MSBuildThisFileDirectory)..\..\lib\WinRT.Runtime.dll</HintPath>
+    </Reference>
+    <Reference Include="NAudio.Asio">
+      <HintPath>$(MSBuildThisFileDirectory)..\..\lib\NAudio.Asio.dll</HintPath>
+    </Reference>
+    <Reference Include="MathNet.Numerics">
+      <HintPath>$(MSBuildThisFileDirectory)..\..\lib\MathNet.Numerics.dll</HintPath>
+    </Reference>
+    <Reference Include="ATL">
+      <HintPath>$(MSBuildThisFileDirectory)..\..\lib\ATL.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

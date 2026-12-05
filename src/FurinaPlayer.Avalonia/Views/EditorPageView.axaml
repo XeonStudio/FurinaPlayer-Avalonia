@@ -1,163 +1,757 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:FurinaPlayer.Avalonia.Controls"
+             xmlns:services="using:FurinaPlayer.Avalonia.Services"
              xmlns:vm="using:FurinaPlayer.Avalonia.ViewModels"
              x:Class="FurinaPlayer.Avalonia.Views.EditorPageView"
              x:DataType="vm:EditorViewModel">
 
-    <ScrollViewer Margin="24,12,24,12">
-        <StackPanel Spacing="16" MaxWidth="1100" HorizontalAlignment="Stretch">
-            
-            <!-- 1. Header Banner -->
-            <Border Background="#2000B4D8"
-                    BorderBrush="#4038BDF8"
+    <UserControl.Styles>
+        <Style Selector="Button.studio-pill">
+            <Setter Property="Background" Value="#26101B2D" />
+            <Setter Property="BorderBrush" Value="#38FFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="7" />
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+        </Style>
+        <Style Selector="Button.studio-pill:pointerover">
+            <Setter Property="Background" Value="#38223552" />
+            <Setter Property="BorderBrush" Value="#55FFFFFF" />
+        </Style>
+        <Style Selector="Button.studio-accent">
+            <Setter Property="Background" Value="#FF16528A" />
+            <Setter Property="BorderBrush" Value="#7056B4E9" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="7" />
+            <Setter Property="Padding" Value="12,5" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="Foreground" Value="#FFFFFFFF" />
+        </Style>
+        <Style Selector="Button.studio-accent:pointerover">
+            <Setter Property="Background" Value="#FF1E67AA" />
+        </Style>
+        <Style Selector="Button.workbench-nav-btn">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.workbench-nav-btn:pointerover">
+            <Setter Property="Background" Value="#1EFFFFFF" />
+            <Setter Property="BorderBrush" Value="#2AFFFFFF" />
+        </Style>
+        <Style Selector="Button.workbench-nav-btn.active">
+            <Setter Property="Background" Value="#3C56B4E9" />
+            <Setter Property="BorderBrush" Value="#9056B4E9" />
+        </Style>
+        <Style Selector="Border.vst-rack-row">
+            <Setter Property="Background" Value="#2E131D30" />
+            <Setter Property="BorderBrush" Value="#22FFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="14,7" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+        <Style Selector="Border.vst-rack-row:pointerover">
+            <Setter Property="Background" Value="#401C2B46" />
+            <Setter Property="BorderBrush" Value="#3AFFFFFF" />
+        </Style>
+        <Style Selector="ToggleButton.vst-bypass-btn">
+            <Setter Property="Background" Value="#2A1A263D" />
+            <Setter Property="BorderBrush" Value="#33FFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+        <Style Selector="ToggleButton.vst-bypass-btn:pointerover">
+            <Setter Property="Background" Value="#3D243656" />
+            <Setter Property="BorderBrush" Value="#55FFFFFF" />
+        </Style>
+        <Style Selector="ToggleButton.vst-bypass-btn:checked">
+            <Setter Property="Background" Value="#4DF59E0B" />
+            <Setter Property="BorderBrush" Value="#AAF59E0B" />
+            <Setter Property="Foreground" Value="#FFFDE68A" />
+        </Style>
+        <Style Selector="Button.vst-ui-btn">
+            <Setter Property="Background" Value="#2A1A263D" />
+            <Setter Property="BorderBrush" Value="#33FFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+        <Style Selector="Button.vst-ui-btn:pointerover">
+            <Setter Property="Background" Value="#42284166" />
+            <Setter Property="BorderBrush" Value="#6638BDF8" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,*" Margin="14,10,14,10">
+
+        <!-- 0. Top Studio Action Toolbar (matches WinUI 3 Audio Editor header toolbar) -->
+        <Border Grid.Row="0"
+                Background="{DynamicResource SurfaceCardBrush}"
+                BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="10,7"
+                Margin="0,0,0,8">
+            <Grid ColumnDefinitions="*,Auto">
+                <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Classes="studio-accent" Click="OnOpenFileClick" Margin="0,0,6,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <controls:FluentIcon Kind="FileAdd" IconSize="14" />
+                            <TextBlock Text="{services:Tr '打开音频'}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Classes="studio-pill" Click="OnLoadCurrentClick" Margin="0,0,6,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <controls:FluentIcon Kind="Play" IconSize="13" />
+                            <TextBlock Text="{services:Tr '载入当前播放'}" FontSize="12" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Classes="studio-pill" Click="OnUndoClick" IsEnabled="{Binding CanUndo}" Padding="9,5" Margin="0,0,4,0" ToolTip.Tip="{services:Tr '撤销'}">
+                        <TextBlock Text="↶" FontSize="13" FontWeight="Bold" VerticalAlignment="Center" />
+                    </Button>
+                    <Button Classes="studio-pill" Click="OnRedoClick" IsEnabled="{Binding CanRedo}" Padding="9,5" Margin="0,0,8,0" ToolTip.Tip="{services:Tr '重做'}">
+                        <TextBlock Text="↷" FontSize="13" FontWeight="Bold" VerticalAlignment="Center" />
+                    </Button>
+
+                    <Button Classes="studio-pill" Click="OnTrimSelectionClick" Margin="0,0,6,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Border Width="14" Height="14" CornerRadius="3" Background="#FFEF4444" VerticalAlignment="Center">
+                                <TextBlock Text="✂" FontSize="9" Foreground="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="{services:Tr '裁剪选区'}" FontSize="12" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Classes="studio-pill" Click="OnCutSelectionClick" Margin="0,0,6,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Border Width="14" Height="14" CornerRadius="3" Background="#FFDC2626" VerticalAlignment="Center">
+                                <controls:FluentIcon Kind="Delete" IconSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="{services:Tr '删除选区'}" FontSize="12" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Classes="studio-pill" Click="OnApplyFadeClick" Margin="0,0,6,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Border Width="14" Height="14" CornerRadius="3" Background="#FF8B5CF6" VerticalAlignment="Center">
+                                <TextBlock Text="◢" FontSize="9" Foreground="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="{services:Tr '淡入淡出'}" FontSize="12" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Classes="studio-pill" Click="OnNormalizePeakClick" Margin="0,0,6,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Border Width="14" Height="14" CornerRadius="7" Background="#FF10B981" VerticalAlignment="Center">
+                                <TextBlock Text="✓" FontSize="9" FontWeight="Bold" Foreground="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="{services:Tr '标准化'}" FontSize="12" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Classes="studio-pill" Click="OnApplyDspClick" IsEnabled="{Binding HasLoadedAudio}" Margin="0,0,6,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Border Width="14" Height="14" CornerRadius="3" Background="#FF38BDF8" VerticalAlignment="Center">
+                                <controls:FluentIcon Kind="DspEffects" IconSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="{services:Tr '应用 DSP'}" FontSize="12" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Classes="studio-pill" Click="OnExportClick" Margin="0,0,6,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Border Width="14" Height="14" CornerRadius="7" Background="#FF16A34A" VerticalAlignment="Center">
+                                <controls:FluentIcon Kind="Save" IconSize="9" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="{Binding ExportButtonText}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <ComboBox ItemsSource="{Binding AvailableExportFormats}"
+                              SelectedItem="{Binding ExportFormat, Mode=TwoWay}"
+                              MinWidth="76"
+                              Height="30"
+                              FontSize="11"
+                              VerticalAlignment="Center" />
+                </WrapPanel>
+
+                <TextBlock Grid.Column="1"
+                           Text="{Binding LoadedHeaderSummary}"
+                           FontSize="11.5"
+                           Foreground="{DynamicResource SecondaryTextBrush}"
+                           VerticalAlignment="Center"
+                           MaxWidth="420"
+                           TextTrimming="CharacterEllipsis"
+                           Margin="12,0,4,0" />
+            </Grid>
+        </Border>
+
+        <!-- 1. Independent Preview Strip -->
+        <Border Grid.Row="1"
+                Background="{DynamicResource SurfaceCardBrush}"
+                BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="12,6"
+                Margin="0,0,0,10">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <controls:FluentIcon Kind="Play" IconSize="12" />
+                    <TextBlock Text="{services:Tr '独立预览（不干扰主播放）'}"
+                               FontSize="12"
+                               Foreground="{DynamicResource PrimaryTextBrush}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+
+                <TextBlock Grid.Column="1"
+                           Text="{Binding PreviewPositionText}"
+                           FontSize="11"
+                           FontFamily="Consolas, Segoe UI, sans-serif"
+                           Foreground="{DynamicResource AccentGlowBrush}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,12,0" />
+
+                <Slider x:Name="PreviewScrubSlider"
+                        Grid.Column="2"
+                        Minimum="0"
+                        Maximum="{Binding EffectiveMaxDuration}"
+                        Value="{Binding PreviewPositionSeconds, Mode=OneWay}"
+                        IsEnabled="{Binding HasLoadedAudio}"
+                        VerticalAlignment="Center"
+                        Margin="0,0,12,0" />
+
+                <Button Grid.Column="3"
+                        Click="OnPreviewToggleClick"
+                        Width="28" Height="28"
+                        CornerRadius="14"
+                        Padding="0"
+                        Background="#FF3B82F6"
+                        BorderBrush="#6093C5FD"
+                        BorderThickness="1"
+                        Margin="0,0,8,0"
+                        ToolTip.Tip="{Binding PreviewButtonText}">
+                    <TextBlock Text="▶" FontSize="10" Foreground="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="1,0,0,0" />
+                </Button>
+
+                <Button Grid.Column="4"
+                        Click="OnPreviewStopClick"
+                        Width="26" Height="26"
+                        CornerRadius="13"
+                        Padding="0"
+                        Background="#FFEF4444"
+                        BorderBrush="#60FCA5A5"
+                        BorderThickness="1"
+                        ToolTip.Tip="{services:Tr '停止试听'}">
+                    <Border Width="8" Height="8" CornerRadius="1.5" Background="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- 2. Main 2-Column Workbench -->
+        <Grid Grid.Row="2" ColumnDefinitions="228,*">
+
+            <!-- Left 228px Frosted EDITOR WORKBENCH Sidebar -->
+            <Border Grid.Column="0"
+                    Background="{DynamicResource SurfaceCardBrush}"
+                    BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
                     BorderThickness="1"
-                    CornerRadius="12"
-                    Padding="18,14">
-                <Grid ColumnDefinitions="Auto,*,Auto">
-                    <controls:FluentIcon Grid.Column="0" Kind="AudioEditor" IconSize="34" VerticalAlignment="Center" Margin="0,0,16,0" />
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
-                        <TextBlock Text="音频波形可视化与 A-B 片段微调编辑器" FontSize="17" FontWeight="Bold" Foreground="#F8FAFC" />
-                        <TextBlock Text="基于 LockFreeAudioVisualBuffer 8192 帧无锁环形缓冲区 · 实时高刷示波器 · A-B 精准区间循环"
-                                   FontSize="11" Foreground="#94A3B8" />
+                    CornerRadius="14"
+                    Padding="10,12"
+                    VerticalAlignment="Stretch">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="EDITOR WORKBENCH"
+                                   FontSize="10"
+                                   FontWeight="Bold"
+                                   LetterSpacing="1.0"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   Margin="4,0,0,0" />
+                        <TextBlock Text="{services:Tr '音频工作台'}"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                   Margin="4,0,0,0" />
+                        <TextBlock Text="{services:Tr '分析 · 调音 · 插件'}"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   Margin="4,0,0,6" />
+
+                        <Border Height="1" Background="{DynamicResource SurfaceCardBorderBrush}" Margin="2,2,2,6" />
+
+                        <!-- Group 1: 编辑与信息 -->
+                        <TextBlock Text="{services:Tr '编辑与信息'}"
+                                   FontSize="10.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   Margin="6,2,0,2" />
+                        <Button Classes="workbench-nav-btn"
+                                Classes.active="{Binding IsWaveformTab}"
+                                Tag="waveform"
+                                Click="OnCategoryClick">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <controls:FluentIcon Grid.Column="0" Kind="AudioEditor" IconSize="15" VerticalAlignment="Top" Margin="0,2,10,0" />
+                                <StackPanel Grid.Column="1" Spacing="2">
+                                    <TextBlock Text="{services:Tr '波形编辑与响度'}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                    <TextBlock Text="{services:Tr '波形选区 · 淡入淡出与标准化'}" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+
+                        <!-- Group 2: 监测与分析 -->
+                        <TextBlock Text="{services:Tr '监测与分析'}"
+                                   FontSize="10.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   Margin="6,8,0,2" />
+                        <Button Classes="workbench-nav-btn"
+                                Classes.active="{Binding IsInsightTab}"
+                                Tag="insight"
+                                Click="OnCategoryClick">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <controls:FluentIcon Grid.Column="0" Kind="ModeAudition" IconSize="15" VerticalAlignment="Top" Margin="0,2,10,0" />
+                                <StackPanel Grid.Column="1" Spacing="2">
+                                    <TextBlock Text="{services:Tr 'Insight Pro 监测分析'}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                    <TextBlock Text="{services:Tr '响度 / 电平 / 声场 / 频谱 / 谱图'}" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+
+                        <!-- Group 3: 调音与处理 -->
+                        <TextBlock Text="{services:Tr '调音与处理'}"
+                                   FontSize="10.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   Margin="6,8,0,2" />
+                        <Button Classes="workbench-nav-btn"
+                                Classes.active="{Binding IsEqTab}"
+                                Tag="eq"
+                                Click="OnCategoryClick">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <controls:FluentIcon Grid.Column="0" Kind="Eq" IconSize="15" VerticalAlignment="Top" Margin="0,2,10,0" />
+                                <StackPanel Grid.Column="1" Spacing="2">
+                                    <TextBlock Text="{services:Tr '参数均衡 &amp; Mix Assistant'}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{services:Tr '10段参数EQ · 智能混音 · AutoEq'}" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                        <Button Classes="workbench-nav-btn"
+                                Classes.active="{Binding IsEffectsTab}"
+                                Tag="effects"
+                                Click="OnCategoryClick">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <controls:FluentIcon Grid.Column="0" Kind="Spatial" IconSize="15" VerticalAlignment="Top" Margin="0,2,10,0" />
+                                <StackPanel Grid.Column="1" Spacing="2">
+                                    <TextBlock Text="{services:Tr '空间与变速'}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                    <TextBlock Text="{services:Tr '空间声场工作台与高保真变速变调'}" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+
+                        <!-- Group 4: 效果插件 -->
+                        <TextBlock Text="{services:Tr '效果插件'}"
+                                   FontSize="10.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   Margin="6,8,0,2" />
+                        <Button Classes="workbench-nav-btn"
+                                Classes.active="{Binding IsVstTab}"
+                                Tag="vst"
+                                Click="OnCategoryClick">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <controls:FluentIcon Grid.Column="0" Kind="VstPlugin" IconSize="15" VerticalAlignment="Top" Margin="0,2,10,0" />
+                                <StackPanel Grid.Column="1" Spacing="2">
+                                    <TextBlock Text="{services:Tr 'VST3 效果架'}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                    <TextBlock Text="{services:Tr 'Audition 式插件链'}" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+
+                        <!-- Export progress & live status pill -->
+                        <Border Margin="2,14,2,0"
+                                Background="{DynamicResource SubSurfaceBrush}"
+                                BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="8,7">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="{Binding ExportStatus}"
+                                           FontSize="10.5"
+                                           Foreground="{DynamicResource AccentGlowBrush}"
+                                           TextWrapping="Wrap" />
+                                <ProgressBar Minimum="0" Maximum="100" Value="{Binding ExportProgress}" Height="4" IsVisible="{Binding IsBusy}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Right Secondary Content Host -->
+            <Grid Grid.Column="1" Margin="10,0,0,0">
+                <controls:InsightProWorkbenchControl x:Name="InsightWorkbench"
+                                                     IsVisible="{Binding IsInsightTab}"
+                                                     HorizontalAlignment="Stretch"
+                                                     VerticalAlignment="Stretch" />
+
+                <controls:ParametricEqWorkbenchControl x:Name="EditorEqWorkbench"
+                                                       IsVisible="{Binding IsEqTab}"
+                                                       HorizontalAlignment="Stretch"
+                                                       VerticalAlignment="Stretch" />
+
+                <ScrollViewer IsVisible="{Binding IsScrollHostTab}"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="10">
+
+                    <!-- TAB 1: 波形编辑与响度 (Default) -->
+                    <StackPanel Spacing="10" IsVisible="{Binding IsWaveformTab}">
+
+                        <!-- Audio Info Card -->
+                        <Border Background="{DynamicResource SurfaceCardBrush}"
+                                BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="12"
+                                Padding="14,10">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Grid.Column="0" Spacing="3">
+                                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <controls:FluentIcon Kind="Dynamics" IconSize="13" />
+                                        <TextBlock Text="{services:Tr '音频信息'}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding LoadedFileName}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding DurationLabel}" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                    <TextBlock Text="{Binding SampleRateChannelsLabel}" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Bottom" HorizontalAlignment="Right" Spacing="4">
+                                    <TextBlock Text="{Binding SelectionRangeSummary}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentGlowBrush}" HorizontalAlignment="Right" />
+                                    <TextBlock Text="{Binding SafePreviewStatusText}" FontSize="10.5" Foreground="{DynamicResource SecondaryTextBrush}" HorizontalAlignment="Right" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Interactive Dual-Channel L/R Waveform Canvas -->
+                        <Border Background="#FF0C222A"
+                                BorderBrush="#60385666"
+                                BorderThickness="1"
+                                CornerRadius="12"
+                                Padding="3"
+                                ClipToBounds="True">
+                            <controls:EditorWaveformCanvas x:Name="WaveformCanvas"
+                                                           Height="350"
+                                                           LeftPeaks="{Binding LeftWaveformPeaks}"
+                                                           RightPeaks="{Binding RightWaveformPeaks}"
+                                                           LeftRms="{Binding LeftWaveformRms}"
+                                                           RightRms="{Binding RightWaveformRms}"
+                                                           DurationSeconds="{Binding LoadedDurationSeconds}"
+                                                           SelectionStartSeconds="{Binding SelectionStartSeconds}"
+                                                           SelectionEndSeconds="{Binding SelectionEndSeconds}"
+                                                           PlayheadRatio="{Binding PreviewProgressRatio}"
+                                                           HasAudio="{Binding HasLoadedAudio}" />
+                        </Border>
+
+                        <!-- Selection Start & End Scrubbers -->
+                        <Border Background="{DynamicResource SurfaceCardBrush}"
+                                BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="12,6">
+                            <Grid ColumnDefinitions="*,18,*,Auto">
+                                <Grid Grid.Column="0" ColumnDefinitions="Auto,*,Auto">
+                                    <TextBlock Grid.Column="0" Text="{services:Tr '选区起点'}" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <Slider Grid.Column="1" Minimum="0" Maximum="{Binding EffectiveMaxDuration}" Value="{Binding SelectionStartSeconds, Mode=TwoWay}" IsEnabled="{Binding HasLoadedAudio}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2" Text="{Binding SelectionStartText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center" Margin="10,0,0,0" MinWidth="46" />
+                                </Grid>
+
+                                <Grid Grid.Column="2" ColumnDefinitions="Auto,*,Auto">
+                                    <TextBlock Grid.Column="0" Text="{services:Tr '选区终点'}" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <Slider Grid.Column="1" Minimum="0" Maximum="{Binding EffectiveMaxDuration}" Value="{Binding SelectionEndSeconds, Mode=TwoWay}" IsEnabled="{Binding HasLoadedAudio}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2" Text="{Binding SelectionEndText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center" Margin="10,0,0,0" MinWidth="48" />
+                                </Grid>
+
+                                <Button Grid.Column="3" Classes="studio-pill" Click="OnClearSelectionClick" Margin="12,0,0,0" Padding="8,4" MinHeight="26">
+                                    <TextBlock Text="{services:Tr '重置选区'}" FontSize="11" />
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <!-- Fade In/Out & Normalize Card -->
+                        <Border Background="{DynamicResource SurfaceCardBrush}"
+                                BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="12"
+                                Padding="14,12">
+                            <StackPanel Spacing="10">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <controls:FluentIcon Kind="Dynamics" IconSize="14" />
+                                        <TextBlock Text="{services:Tr '淡入淡出 / 标准化'}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="1"
+                                              IsChecked="{Binding ApplyDspOnExport, Mode=TwoWay}"
+                                              Content="{services:Tr '导出时应用当前 DSP / EQ 效果链'}"
+                                              FontSize="11.5"
+                                              Foreground="{DynamicResource PrimaryTextBrush}" />
+                                </Grid>
+
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <TextBlock Grid.Column="0" Text="{services:Tr '淡入 (秒)'}" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" MinWidth="84" />
+                                    <Slider Grid.Column="1" Minimum="0" Maximum="15" TickFrequency="0.1" IsSnapToTickEnabled="True" Value="{Binding FadeInSeconds, Mode=TwoWay}" VerticalAlignment="Center" Margin="10,0" />
+                                    <TextBlock Grid.Column="2" Text="{Binding FadeInText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentGlowBrush}" VerticalAlignment="Center" MinWidth="46" TextAlignment="Right" />
+                                </Grid>
+
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <TextBlock Grid.Column="0" Text="{services:Tr '淡出 (秒)'}" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" MinWidth="84" />
+                                    <Slider Grid.Column="1" Minimum="0" Maximum="15" TickFrequency="0.1" IsSnapToTickEnabled="True" Value="{Binding FadeOutSeconds, Mode=TwoWay}" VerticalAlignment="Center" Margin="10,0" />
+                                    <TextBlock Grid.Column="2" Text="{Binding FadeOutText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentGlowBrush}" VerticalAlignment="Center" MinWidth="46" TextAlignment="Right" />
+                                </Grid>
+
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,18,0">
+                                        <TextBlock Text="{services:Tr '淡入淡出曲线'}" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                        <ComboBox ItemsSource="{Binding FadeCurveOptions}"
+                                                  SelectedIndex="{Binding FadeCurveIndex, Mode=TwoWay}"
+                                                  MinWidth="136"
+                                                  FontSize="11.5" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="{services:Tr '标准化目标 (dBFS / LUFS)'}" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding NormalizeTargetText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentGlowBrush}" />
+                                        </Grid>
+                                        <Slider Minimum="-24" Maximum="0" TickFrequency="0.5" IsSnapToTickEnabled="True" Value="{Binding NormalizeTargetDbfs, Mode=TwoWay}" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Bottom" Margin="16,0,0,2">
+                                        <Button Classes="studio-pill" Click="OnApplyFadeClick">
+                                            <TextBlock Text="{services:Tr '应用淡入淡出'}" FontSize="11.5" />
+                                        </Button>
+                                        <Button Classes="studio-pill" Click="OnNormalizePeakClick">
+                                            <TextBlock Text="{services:Tr '峰值标准化'}" FontSize="11.5" />
+                                        </Button>
+                                        <Button Classes="studio-pill" Click="OnNormalizeRmsClick">
+                                            <TextBlock Text="{services:Tr 'RMS 响度标准化'}" FontSize="11.5" />
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
 
-                    <!-- Speed Display Badge -->
-                    <Border Grid.Column="2" Background="#1538BDF8" BorderBrush="#4038BDF8" BorderThickness="1" CornerRadius="8" Padding="12,6" VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <TextBlock Text="当前倍速:" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center" />
-                            <TextBlock Text="{Binding PlaybackSpeedText}" FontSize="13" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center" />
+                    <!-- TAB 4: 空间与变速 -->
+                    <StackPanel Spacing="12" IsVisible="{Binding IsEffectsTab}">
+                        <controls:NeoverbWorkbenchControl x:Name="EditorNeoverbWorkbench" />
+
+                        <!-- WSOLA Time-Stretch & Pitch-Shift Card -->
+                        <Border Background="{DynamicResource SurfaceCardBrush}"
+                                BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="12"
+                                Padding="16,12">
+                            <StackPanel Spacing="10">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Grid.Column="0" Text="{services:Tr '独立变速与变调工作台 (高保真 WSOLA)'}" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                        <Button Classes="studio-pill" Click="OnSpeed075Click"><TextBlock Text="0.75x" FontSize="11" /></Button>
+                                        <Button Classes="studio-pill" Click="OnSpeed100Click"><TextBlock Text="1.00x" FontSize="11" /></Button>
+                                        <Button Classes="studio-pill" Click="OnSpeed125Click"><TextBlock Text="1.25x" FontSize="11" /></Button>
+                                        <Button Classes="studio-pill" Click="OnSpeed150Click"><TextBlock Text="1.50x" FontSize="11" /></Button>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*,18,*">
+                                    <StackPanel Grid.Column="0" Spacing="4">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="{services:Tr '播放倍速 (保调时间拉伸 0.50x – 2.00x)'}" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding PlaybackSpeedText}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AccentGlowBrush}" />
+                                        </Grid>
+                                        <Slider Minimum="0.5" Maximum="2.0" TickFrequency="0.05" IsSnapToTickEnabled="True" Value="{Binding PlaybackSpeed, Mode=TwoWay}" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2" Spacing="4">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="{services:Tr '音高移调 (保速升降半音 -12 – +12 st)'}" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding PitchSemitonesText}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AccentGlowBrush}" />
+                                        </Grid>
+                                        <Slider Minimum="-12" Maximum="12" TickFrequency="0.5" IsSnapToTickEnabled="True" Value="{Binding PitchSemitones, Mode=TwoWay}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Classes="studio-pill" Click="OnResetRadiusClick">
+                                        <TextBlock Text="{services:Tr '归位原速原调 (1.00x / 0 st)'}" FontSize="11.5" />
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- TAB 5: VST3 效果架 -->
+                    <Border IsVisible="{Binding IsVstTab}"
+                            Background="{DynamicResource SurfaceCardBrush}"
+                            BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="0">
+                        <StackPanel Spacing="0">
+                            <!-- Card Header Bar matching WinUI 3 "● 效果组 (VST3 效果架)" -->
+                            <Border BorderBrush="#1FFFFFFF"
+                                    BorderThickness="0,0,0,1"
+                                    Padding="14,10">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                        <Border Width="7" Height="7" CornerRadius="4" Background="#38BDF8" VerticalAlignment="Center" />
+                                        <TextBlock Text="{services:Tr '效果组 (VST3 效果架)'}"
+                                                   FontSize="12.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                                   VerticalAlignment="Center" />
+                                        <Border Background="#2238BDF8"
+                                                BorderBrush="#4438BDF8"
+                                                BorderThickness="1"
+                                                CornerRadius="8"
+                                                Padding="6,1"
+                                                VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Vst3CountText}"
+                                                       FontSize="10"
+                                                       Foreground="#7DD3FC" />
+                                        </Border>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <Button Classes="studio-pill"
+                                                Click="OnScanVst3Click"
+                                                IsEnabled="{Binding !IsScanningVst3}"
+                                                Padding="9,4"
+                                                MinHeight="26">
+                                            <TextBlock Text="{services:Tr '扫描插件'}" FontSize="11" />
+                                        </Button>
+                                        <Button Classes="studio-pill"
+                                                Click="OnAddVst3Click"
+                                                Padding="9,4"
+                                                MinHeight="26">
+                                            <TextBlock Text="{services:Tr '+ 添加 .vst3'}" FontSize="11" />
+                                        </Button>
+                                        <Button Classes="studio-pill"
+                                                Click="OnApplyDspClick"
+                                                IsEnabled="{Binding HasLoadedAudio}"
+                                                Padding="9,4"
+                                                MinHeight="26">
+                                            <TextBlock Text="{services:Tr '渲染到音轨'}" FontSize="11" />
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- Empty VST3 Rack State -->
+                            <Border IsVisible="{Binding HasNoVst3Plugins}" Padding="28">
+                                <StackPanel Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <controls:FluentIcon Kind="VstPlugin" IconSize="32" HorizontalAlignment="Center" />
+                                    <TextBlock Text="{services:Tr '效果架尚未检测到已安装的 VST3 插件'}"
+                                               FontSize="13.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource PrimaryTextBrush}"
+                                               HorizontalAlignment="Center" />
+                                    <TextBlock Text="{services:Tr '点击右上角“扫描插件”自动识别 C:\\Program Files\\Common Files\\VST3，或手动“+ 添加 .vst3”'}"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                               HorizontalAlignment="Center" />
+                                    <Button Classes="studio-accent" Click="OnScanVst3Click" HorizontalAlignment="Center" Margin="0,4,0,0">
+                                        <TextBlock Text="{services:Tr '扫描系统 VST3 插件'}" FontSize="11.5" FontWeight="SemiBold" />
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Compact Frosted VST3 Slots List (WinUI 3 Audition rack style) -->
+                            <ItemsControl ItemsSource="{Binding Vst3Plugins}"
+                                          IsVisible="{Binding HasVst3Plugins}"
+                                          Margin="10,8,10,6">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:EditorVst3Item">
+                                        <Border Classes="vst-rack-row">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <StackPanel Grid.Column="0"
+                                                            Spacing="1"
+                                                            VerticalAlignment="Center"
+                                                            Margin="0,0,12,0">
+                                                    <TextBlock Text="{Binding Name}"
+                                                               FontSize="12.5"
+                                                               FontWeight="Medium"
+                                                               Foreground="{DynamicResource PrimaryTextBrush}"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Vendor}"
+                                                               FontSize="10.5"
+                                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                                               Opacity="0.82"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="1"
+                                                            Orientation="Horizontal"
+                                                            Spacing="8"
+                                                            VerticalAlignment="Center">
+                                                    <ToggleSwitch IsChecked="{Binding Enabled, Mode=TwoWay}"
+                                                                  OnContent=""
+                                                                  OffContent=""
+                                                                  MinWidth="44"
+                                                                  Padding="0"
+                                                                  VerticalAlignment="Center" />
+                                                    <ToggleButton Classes="vst-bypass-btn"
+                                                                  IsChecked="{Binding Bypass, Mode=TwoWay}"
+                                                                  Height="28"
+                                                                  Padding="10,2"
+                                                                  VerticalAlignment="Center">
+                                                        <TextBlock Text="{services:Tr '旁路'}"
+                                                                   FontSize="11"
+                                                                   VerticalAlignment="Center" />
+                                                    </ToggleButton>
+                                                    <Button Classes="vst-ui-btn"
+                                                            Click="OnOpenVst3EditorClick"
+                                                            Tag="{Binding}"
+                                                            Height="28"
+                                                            Padding="9,2"
+                                                            VerticalAlignment="Center">
+                                                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                                            <controls:FluentIcon Kind="VstPlugin" IconSize="14" />
+                                                            <TextBlock Text="{services:Tr '界面'}"
+                                                                       FontSize="11"
+                                                                       FontWeight="Medium"
+                                                                       VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </Button>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- Compact Status Footer -->
+                            <Border BorderBrush="#16FFFFFF"
+                                    BorderThickness="0,1,0,0"
+                                    Padding="14,7">
+                                <TextBlock Text="{Binding Vst3StatusText}"
+                                           FontSize="10.5"
+                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                           Opacity="0.85"
+                                           TextTrimming="CharacterEllipsis" />
+                            </Border>
                         </StackPanel>
                     </Border>
-                </Grid>
-            </Border>
 
-            <!-- 2. Real-time Waveform Scope -->
-            <Border Background="#12FFFFFF" BorderBrush="#25FFFFFF" BorderThickness="1" CornerRadius="12" Padding="18">
-                <StackPanel Spacing="12">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
-                            <controls:FluentIcon Kind="AudioEditor" IconSize="18" />
-                            <TextBlock Text="实时音频示波器 (Live Dual-Channel Scope)" FontWeight="Bold" FontSize="14" Foreground="#F8FAFC" />
-                        </StackPanel>
-                        <TextBlock Grid.Column="1" Text="256 采样帧窗口 · 硬件加速渲染" FontSize="11" Foreground="#64748B" />
-                    </Grid>
-
-                    <!-- Custom Waveform Scope Control -->
-                    <controls:LiveWaveformScope Height="160" />
-
-                    <!-- Peak & RMS Indicators -->
-                    <Grid ColumnDefinitions="*,*,*">
-                        <!-- Left Peak -->
-                        <Border Grid.Column="0" Background="#0CFFFFFF" BorderBrush="#18FFFFFF" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,6,0">
-                            <Grid ColumnDefinitions="Auto,*,Auto">
-                                <TextBlock Grid.Column="0" Text="L 峰值:" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" />
-                                <ProgressBar Grid.Column="1" Minimum="-60" Maximum="3" Value="{Binding PeakLevelLeft}" Height="6" Margin="8,0" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="2" Text="{Binding PeakLevelLeft, StringFormat={}{0:0.0} dB}" FontSize="11" Foreground="#38BDF8" FontWeight="Bold" VerticalAlignment="Center" />
-                            </Grid>
-                        </Border>
-
-                        <!-- Right Peak -->
-                        <Border Grid.Column="1" Background="#0CFFFFFF" BorderBrush="#18FFFFFF" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="3,0">
-                            <Grid ColumnDefinitions="Auto,*,Auto">
-                                <TextBlock Grid.Column="0" Text="R 峰值:" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" />
-                                <ProgressBar Grid.Column="1" Minimum="-60" Maximum="3" Value="{Binding PeakLevelRight}" Height="6" Margin="8,0" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="2" Text="{Binding PeakLevelRight, StringFormat={}{0:0.0} dB}" FontSize="11" Foreground="#38BDF8" FontWeight="Bold" VerticalAlignment="Center" />
-                            </Grid>
-                        </Border>
-
-                        <!-- RMS Loudness -->
-                        <Border Grid.Column="2" Background="#0CFFFFFF" BorderBrush="#18FFFFFF" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="6,0,0,0">
-                            <Grid ColumnDefinitions="Auto,*,Auto">
-                                <TextBlock Grid.Column="0" Text="RMS 响度:" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" />
-                                <ProgressBar Grid.Column="1" Minimum="-60" Maximum="0" Value="{Binding RmsLevel}" Height="6" Margin="8,0" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="2" Text="{Binding RmsLevel, StringFormat={}{0:0.0} dB}" FontSize="11" Foreground="#34D399" FontWeight="Bold" VerticalAlignment="Center" />
-                            </Grid>
-                        </Border>
-                    </Grid>
                 </StackPanel>
-            </Border>
-
-            <!-- 3. A-B Loop Region Editing Console -->
-            <Border Background="#12FFFFFF" BorderBrush="#25FFFFFF" BorderThickness="1" CornerRadius="12" Padding="18">
-                <StackPanel Spacing="14">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <controls:FluentIcon Kind="RecentList" IconSize="18" />
-                        <TextBlock Text="A-B 片段循环控制台 (A-B Precision Loop Trimmer)" FontWeight="Bold" FontSize="14" Foreground="#F8FAFC" />
-                    </StackPanel>
-
-                    <Grid ColumnDefinitions="*,*,Auto">
-                        <!-- Marker A -->
-                        <Border Grid.Column="0" Background="#0CFFFFFF" BorderBrush="#18FFFFFF" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,8,0">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <StackPanel Grid.Column="0" Spacing="4">
-                                    <TextBlock Text="循环起点 (Marker A):" FontSize="11" Foreground="#94A3B8" />
-                                    <TextBlock Text="{Binding MarkerAText}" FontSize="16" FontWeight="Bold" Foreground="#38BDF8" />
-                                </StackPanel>
-                                <Button Grid.Column="1" Classes="glass-btn" Click="OnSetMarkerAClick" VerticalAlignment="Center">
-                                    <TextBlock Text="定在当前位置" FontSize="11" />
-                                </Button>
-                            </Grid>
-                        </Border>
-
-                        <!-- Marker B -->
-                        <Border Grid.Column="1" Background="#0CFFFFFF" BorderBrush="#18FFFFFF" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="8,0">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <StackPanel Grid.Column="0" Spacing="4">
-                                    <TextBlock Text="循环终点 (Marker B):" FontSize="11" Foreground="#94A3B8" />
-                                    <TextBlock Text="{Binding MarkerBText}" FontSize="16" FontWeight="Bold" Foreground="#38BDF8" />
-                                </StackPanel>
-                                <Button Grid.Column="1" Classes="glass-btn" Click="OnSetMarkerBClick" VerticalAlignment="Center">
-                                    <TextBlock Text="定在当前位置" FontSize="11" />
-                                </Button>
-                            </Grid>
-                        </Border>
-
-                        <!-- Loop Actions -->
-                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="8,0,0,0">
-                            <Button Classes="glass-btn" Click="OnClearLoopClick">
-                                <TextBlock Text="清除循环" FontSize="12" />
-                            </Button>
-                            <Button Classes="glass-btn" Click="OnExportSelectionClick">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <controls:FluentIcon Kind="Save" IconSize="16" />
-                                    <TextBlock Text="导出选中片段" FontSize="12" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                        </StackPanel>
-                    </Grid>
-
-                    <!-- Status Text -->
-                    <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Grid.Column="0" Text="{Binding ExportStatus}" FontSize="12" Foreground="#38BDF8" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="1" Text="{Binding LoopDurationText}" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center" />
-                    </Grid>
-                </StackPanel>
-            </Border>
-
-            <!-- 4. Playback Speed Pitch Controller -->
-            <Border Background="#12FFFFFF" BorderBrush="#25FFFFFF" BorderThickness="1" CornerRadius="12" Padding="18">
-                <StackPanel Spacing="12">
-                    <Grid ColumnDefinitions="Auto,*,Auto">
-                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <controls:FluentIcon Kind="MusicHero" IconSize="18" />
-                            <TextBlock Text="播放倍速调节 (Speed / Tempo Control)" FontWeight="Bold" FontSize="14" Foreground="#F8FAFC" VerticalAlignment="Center" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
-                            <Button Classes="glass-btn" Padding="8,4" Click="OnSpeed075Click"><TextBlock Text="0.75x" FontSize="11" /></Button>
-                            <Button Classes="glass-btn" Padding="8,4" Click="OnSpeed100Click"><TextBlock Text="1.00x 原速" FontSize="11" /></Button>
-                            <Button Classes="glass-btn" Padding="8,4" Click="OnSpeed125Click"><TextBlock Text="1.25x" FontSize="11" /></Button>
-                            <Button Classes="glass-btn" Padding="8,4" Click="OnSpeed150Click"><TextBlock Text="1.50x" FontSize="11" /></Button>
-                        </StackPanel>
-                    </Grid>
-
-                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,4,0,0">
-                        <TextBlock Grid.Column="0" Text="0.5x" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,12,0" />
-                        <Slider Grid.Column="1" Minimum="0.5" Maximum="2.0" Value="{Binding PlaybackSpeed, Mode=TwoWay}" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="2" Text="2.0x" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" Margin="12,0,0,0" />
-                    </Grid>
-                </StackPanel>
-            </Border>
-        </StackPanel>
-    </ScrollViewer>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Grid>
 </UserControl>

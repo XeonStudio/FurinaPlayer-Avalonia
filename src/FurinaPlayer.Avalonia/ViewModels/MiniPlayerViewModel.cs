@@ -3,9 +3,9 @@ using System.IO;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using FurinaPlayer.Avalonia.Controls;
-using SonicWave.Audio;
-using SonicWave.Core.Models;
-using SonicWave.Core.Services;
+using FurinaPlayer.Audio;
+using FurinaPlayer.Core.Models;
+using FurinaPlayer.Core.Services;
 
 namespace FurinaPlayer.Avalonia.ViewModels;
 
@@ -15,8 +15,10 @@ public sealed class MiniPlayerViewModel : ViewModelBase
     private readonly SettingsService? _settingsService;
     private readonly DispatcherTimer _posTimer;
 
+    public event Action? RequestOpenNowPlaying;
+
     private Track? _currentTrack;
-    private string _title = "等待播放歌曲";
+    private string _title = Loc.T("等待播放歌曲");
     private string _artist = "Furina Player";
     private string _album = string.Empty;
     private string? _coverPath;
@@ -128,7 +130,14 @@ public sealed class MiniPlayerViewModel : ViewModelBase
     public PlaybackMode Mode
     {
         get => _mode;
-        set => SetProperty(ref _mode, value);
+        set
+        {
+            if (SetProperty(ref _mode, value))
+            {
+                OnPropertyChanged(nameof(ModeIconKind));
+                OnPropertyChanged(nameof(ModeTooltip));
+            }
+        }
     }
 
     public FluentIconKind ModeIconKind => Mode switch
@@ -141,10 +150,10 @@ public sealed class MiniPlayerViewModel : ViewModelBase
 
     public string ModeTooltip => Mode switch
     {
-        PlaybackMode.RepeatOne => "单曲循环",
-        PlaybackMode.RepeatAll => "列表循环",
-        PlaybackMode.Shuffle => "随机播放",
-        _ => "顺序播放"
+        PlaybackMode.RepeatOne => Loc.T("单曲循环"),
+        PlaybackMode.RepeatAll => Loc.T("列表循环"),
+        PlaybackMode.Shuffle => Loc.T("随机播放"),
+        _ => Loc.T("顺序播放")
     };
 
     public string FormatBadge
@@ -173,6 +182,18 @@ public sealed class MiniPlayerViewModel : ViewModelBase
             });
         };
 
+        Loc.LanguageChanged += _ =>
+        {
+            if (Dispatcher.UIThread.CheckAccess())
+            {
+                RefreshLocalizedText();
+            }
+            else
+            {
+                Dispatcher.UIThread.Post(RefreshLocalizedText);
+            }
+        };
+
         // 100ms real-time progress clock
         _posTimer = new DispatcherTimer
         {
@@ -182,6 +203,28 @@ public sealed class MiniPlayerViewModel : ViewModelBase
         _posTimer.Start();
 
         SyncTrackInfo(_engine.CurrentTrack);
+    }
+
+    public void OpenNowPlaying() => RequestOpenNowPlaying?.Invoke();
+
+    private void RefreshLocalizedText()
+    {
+        OnPropertyChanged(nameof(ModeTooltip));
+        if (CurrentTrack == null)
+        {
+            Title = Loc.T("等待播放歌曲");
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(CurrentTrack.Artist))
+        {
+            Artist = Loc.T("未知艺术家");
+        }
+
+        if (string.IsNullOrWhiteSpace(CurrentTrack.Album))
+        {
+            Album = Loc.T("未知专辑");
+        }
     }
 
     private void OnStateChanged(PlaybackState state)
@@ -205,7 +248,7 @@ public sealed class MiniPlayerViewModel : ViewModelBase
         CurrentTrack = track;
         if (track == null)
         {
-            Title = "等待播放歌曲";
+            Title = Loc.T("等待播放歌曲");
             Artist = "Furina Player";
             Album = string.Empty;
             DurationText = "00:00";
@@ -218,8 +261,8 @@ public sealed class MiniPlayerViewModel : ViewModelBase
         }
 
         Title = track.DisplayTitle;
-        Artist = string.IsNullOrWhiteSpace(track.Artist) ? "未知艺术家" : track.Artist;
-        Album = string.IsNullOrWhiteSpace(track.Album) ? "未知专辑" : track.Album;
+        Artist = string.IsNullOrWhiteSpace(track.Artist) ? Loc.T("未知艺术家") : track.Artist;
+        Album = string.IsNullOrWhiteSpace(track.Album) ? Loc.T("未知专辑") : track.Album;
         DurationMs = Math.Max(1.0, track.DurationMilliseconds);
         DurationText = FormatTime(TimeSpan.FromMilliseconds(track.DurationMilliseconds));
 

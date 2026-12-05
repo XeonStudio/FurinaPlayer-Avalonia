@@ -1,46 +1,641 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:FurinaPlayer.Avalonia.Controls"
+             xmlns:services="using:FurinaPlayer.Avalonia.Services"
+             xmlns:coreServices="using:FurinaPlayer.Core.Services"
+             xmlns:audioOut="using:FurinaPlayer.Audio.Output"
              xmlns:vm="using:FurinaPlayer.Avalonia.ViewModels"
              x:Class="FurinaPlayer.Avalonia.Views.SettingsPageView"
-             x:DataType="vm:MainViewModel">
+             x:DataType="vm:SettingsViewModel">
 
-    <ScrollViewer Margin="24,16">
-        <StackPanel Spacing="16" MaxWidth="800" HorizontalAlignment="Stretch">
-            <!-- App Info Card -->
-            <Border Background="#18FFFFFF" BorderBrush="#30FFFFFF" BorderThickness="1" CornerRadius="12" Padding="20">
-                <Grid ColumnDefinitions="Auto,*">
-                    <controls:FluentIcon Grid.Column="0" Kind="AppLogo" IconSize="48" Margin="0,0,20,0" VerticalAlignment="Center" />
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
-                        <TextBlock Text="Furina Player (Avalonia 11 NextGen)" FontSize="18" FontWeight="Bold" Foreground="#F8FAFC" />
-                        <TextBlock Text="高性能跨平台 Hi-Res 音频播放器 · 采用 Direct Skia 硬件加速自绘架构" FontSize="12" Foreground="#94A3B8" />
-                        <TextBlock Text="版本: 2.1.0-preview (Avalonia 11.1.3 + .NET 8)" FontSize="11" Foreground="#38BDF8" Margin="0,4,0,0" />
+    <UserControl.Styles>
+        <Style Selector="Button.theme-card">
+            <Setter Property="Background" Value="{DynamicResource GlassBtnBgBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GlassBtnBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="16,12" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.theme-card:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource GlassBtnHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentGlowBrush}" />
+        </Style>
+        <Style Selector="Button.theme-card.active">
+            <Setter Property="Background" Value="{DynamicResource NavActiveBgBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource NavActiveFgBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource NavActiveBorderBrush}" />
+        </Style>
+        <Style Selector="Button.theme-card.active /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource NavActiveBgBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource NavActiveFgBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource NavActiveBorderBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer Margin="20,12">
+        <StackPanel Spacing="12" MaxWidth="960" HorizontalAlignment="Stretch">
+
+            <!-- 1. App Info Header Card -->
+            <Border Background="{DynamicResource SurfaceCardBrush}"
+                    BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="14"
+                    Padding="16">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <controls:FluentIcon Grid.Column="0" Kind="AppLogo" IconSize="48" Margin="0,0,18,0" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4" Margin="0,0,12,0">
+                        <TextBlock Text="FurinaPlayer Avalonia"
+                                   FontSize="19"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource PrimaryTextBrush}" />
+                        <TextBlock Text="{services:Tr '全格式无损音乐播放器'}"
+                                   FontSize="12.5"
+                                   Foreground="{DynamicResource SecondaryTextBrush}" />
+                        <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,4,0,0">
+                            <TextBlock Text="{services:Tr '开发商：Xeon Studio'}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource MutedTextBrush}" />
+                            <TextBlock Text="{Binding VersionSummaryText}"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentGlowBrush}" />
+                        </StackPanel>
                     </StackPanel>
+
+                    <Border Grid.Column="2"
+                            Background="{DynamicResource NavActiveBgBrush}"
+                            BorderBrush="{DynamicResource NavActiveBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="10,5"
+                            VerticalAlignment="Center">
+                        <TextBlock Text="Avalonia 11.1 · .NET 8 · FurinaPlayer DSP"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentGlowBrush}" />
+                    </Border>
                 </Grid>
             </Border>
 
-            <!-- Material & Theme Options -->
-            <Border Background="#12FFFFFF" BorderBrush="#25FFFFFF" BorderThickness="1" CornerRadius="12" Padding="20">
-                <StackPanel Spacing="14">
-                    <TextBlock Text="外观与材质" FontWeight="SemiBold" FontSize="15" Foreground="#F8FAFC" />
-                    <TextBlock Text="当前采用 Liquid Glass 液态透明亚克力玻璃材质，结合 GPU 渐变漫反射环境光，大幅降低 CPU/内存硬件开销。"
-                               FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" />
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                        <Button Classes="glass-btn" Content="液态玻璃 (Mica / Acrylic)" />
-                        <Button Classes="glass-btn" Content="深邃暗黑模式" />
-                        <Button Classes="glass-btn" Content="明亮模式" />
-                    </StackPanel>
+            <!-- 2. Interface Language & Dual Theme / Material Card -->
+            <Border Background="{DynamicResource SurfaceCardBrush}"
+                    BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="14"
+                    Padding="20">
+                <StackPanel Spacing="16">
+                    <!-- Language Row -->
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Grid.Column="0"
+                                Margin="0,0,14,0"
+                                Width="40" Height="40"
+                                CornerRadius="10"
+                                Background="{DynamicResource NavActiveBgBrush}"
+                                BorderBrush="{DynamicResource NavActiveBorderBrush}"
+                                BorderThickness="1"
+                                VerticalAlignment="Center">
+                            <controls:FluentIcon Kind="Font" IconSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+
+                        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock Text="{services:Tr '界面语言'}"
+                                       FontWeight="SemiBold"
+                                       FontSize="15"
+                                       Foreground="{DynamicResource PrimaryTextBrush}" />
+                            <TextBlock Text="{services:Tr '切换播放器所有界面与主题插件的显示语言'}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource SecondaryTextBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <ComboBox Grid.Column="2"
+                                  Width="200"
+                                  Height="36"
+                                  VerticalAlignment="Center"
+                                  ItemsSource="{Binding SupportedLanguages}"
+                                  SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
+                                  Background="{DynamicResource SubSurfaceBrush}"
+                                  BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                                  Foreground="{DynamicResource PrimaryTextBrush}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="coreServices:LanguageOption">
+                                    <TextBlock Text="{Binding NativeName}"
+                                               Foreground="{DynamicResource PrimaryTextBrush}"
+                                               VerticalAlignment="Center" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </Grid>
+
+                    <Border Height="1" Background="{DynamicResource SurfaceCardBorderBrush}" Opacity="0.65" />
+
+                    <!-- Appearance & Material Header -->
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Grid.Column="0"
+                                Margin="0,0,14,0"
+                                Width="40" Height="40"
+                                CornerRadius="10"
+                                Background="{DynamicResource NavActiveBgBrush}"
+                                BorderBrush="{DynamicResource NavActiveBorderBrush}"
+                                BorderThickness="1"
+                                VerticalAlignment="Center">
+                            <controls:FluentIcon Kind="Wallpaper" IconSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+
+                        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center" Margin="0,0,14,0">
+                            <TextBlock Text="{services:Tr '外观与主题'}"
+                                       FontWeight="SemiBold"
+                                       FontSize="15"
+                                       Foreground="{DynamicResource PrimaryTextBrush}" />
+                            <TextBlock Text="{services:Tr '材质效果'}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource SecondaryTextBrush}" />
+                        </StackPanel>
+
+                        <Border Grid.Column="2"
+                                Background="{DynamicResource SubSurfaceBrush}"
+                                BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="10,5"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ActiveThemeBadgeText}"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentGlowBrush}" />
+                        </Border>
+                    </Grid>
+
+                    <!-- Dual Theme Toggle Cards -->
+                    <Grid ColumnDefinitions="*,*">
+                        <Button Grid.Column="0"
+                                Margin="0,0,6,0"
+                                Classes="theme-card"
+                                Classes.active="{Binding IsLiquidGlassTheme}"
+                                Click="OnSelectLiquidGlassClick">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <Border Grid.Column="0"
+                                        Margin="0,0,12,0"
+                                        Width="32" Height="32"
+                                        CornerRadius="8"
+                                        Background="#0A0F1D"
+                                        BorderBrush="#38BDF8"
+                                        BorderThickness="1.5" />
+                                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center" Margin="0,0,8,0">
+                                    <TextBlock Text="深海液态玻璃 (Liquid Glass)"
+                                               FontWeight="SemiBold"
+                                               FontSize="13" />
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <TextBlock Text="{services:Tr '液态玻璃'}" FontSize="11" Opacity="0.85" />
+                                        <TextBlock Text="·" FontSize="11" Opacity="0.6" />
+                                        <TextBlock Text="{services:Tr '深色'}" FontSize="11" Opacity="0.85" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <controls:FluentIcon Grid.Column="2"
+                                                     Kind="Checkmark"
+                                                     IconSize="18"
+                                                     IsVisible="{Binding IsLiquidGlassTheme}"
+                                                     VerticalAlignment="Center" />
+                            </Grid>
+                        </Button>
+
+                        <Button Grid.Column="1"
+                                Margin="6,0,0,0"
+                                Classes="theme-card"
+                                Classes.active="{Binding IsWhiteAcrylicTheme}"
+                                Click="OnSelectWhiteAcrylicClick">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <Border Grid.Column="0"
+                                        Margin="0,0,12,0"
+                                        Width="32" Height="32"
+                                        CornerRadius="8"
+                                        Background="#F4F8FC"
+                                        BorderBrush="#94A3B8"
+                                        BorderThickness="1.5" />
+                                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center" Margin="0,0,8,0">
+                                    <TextBlock Text="白色亚克力磨砂 (White Acrylic)"
+                                               FontWeight="SemiBold"
+                                               FontSize="13" />
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <TextBlock Text="{services:Tr '亚克力'}" FontSize="11" Opacity="0.85" />
+                                        <TextBlock Text="·" FontSize="11" Opacity="0.6" />
+                                        <TextBlock Text="{services:Tr '浅色'}" FontSize="11" Opacity="0.85" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <controls:FluentIcon Grid.Column="2"
+                                                     Kind="Checkmark"
+                                                     IconSize="18"
+                                                     IsVisible="{Binding IsWhiteAcrylicTheme}"
+                                                     VerticalAlignment="Center" />
+                            </Grid>
+                        </Button>
+                    </Grid>
                 </StackPanel>
             </Border>
 
-            <!-- Audio Engine Specs -->
-            <Border Background="#12FFFFFF" BorderBrush="#25FFFFFF" BorderThickness="1" CornerRadius="12" Padding="20">
-                <StackPanel Spacing="10">
-                    <TextBlock Text="音频引擎配置" FontWeight="SemiBold" FontSize="15" Foreground="#F8FAFC" />
-                    <TextBlock Text="输出后端: WASAPI Exclusive / DirectSound (低延迟 200ms 双重环形缓冲)" FontSize="12" Foreground="#94A3B8" />
-                    <TextBlock Text="DSP 架构: ECHO 40-Pass Hi-Res Pipeline, 支持 PCM / DSD / OPRA 双轨校准" FontSize="12" Foreground="#94A3B8" />
+            <!-- 3. Audio Output & Device Configuration Card -->
+            <Border Background="{DynamicResource SurfaceCardBrush}"
+                    BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="14"
+                    Padding="20">
+                <StackPanel Spacing="14">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                        <Border Grid.Column="0"
+                                Margin="0,0,14,0"
+                                Width="40" Height="40"
+                                CornerRadius="10"
+                                Background="{DynamicResource NavActiveBgBrush}"
+                                BorderBrush="{DynamicResource NavActiveBorderBrush}"
+                                BorderThickness="1"
+                                VerticalAlignment="Center">
+                            <controls:FluentIcon Kind="DeviceAudio" IconSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+
+                        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <TextBlock Text="{services:Tr '音频输出'}"
+                                       FontWeight="SemiBold"
+                                       FontSize="15"
+                                       Foreground="{DynamicResource PrimaryTextBrush}" />
+                            <TextBlock Text="{Binding CurrentFormatBadgeText}"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentGlowBrush}"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+
+                        <Button Grid.Column="2"
+                                Classes="glass-btn"
+                                Margin="0,0,8,0"
+                                VerticalAlignment="Center"
+                                Click="OnRefreshDevicesClick">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <controls:FluentIcon Kind="RefreshReset" IconSize="15" />
+                                <TextBlock Text="{services:Tr '刷新检查'}" FontSize="12" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Grid.Column="3"
+                                Classes="glass-btn"
+                                VerticalAlignment="Center"
+                                Click="OnApplyAudioOutputClick">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <controls:FluentIcon Kind="Save" IconSize="15" />
+                                <TextBlock Text="{services:Tr '保存并应用'}" FontSize="12" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*">
+                        <StackPanel Grid.Column="0" Spacing="6" Margin="0,0,8,0">
+                            <TextBlock Text="{services:Tr '输出模式'}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource SecondaryTextBrush}" />
+                            <ComboBox HorizontalAlignment="Stretch"
+                                      Height="36"
+                                      ItemsSource="{Binding OutputModes}"
+                                      SelectedItem="{Binding SelectedOutputModeOption, Mode=TwoWay}"
+                                      Background="{DynamicResource SubSurfaceBrush}"
+                                      BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                                      Foreground="{DynamicResource PrimaryTextBrush}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:OutputModeOption">
+                                        <TextBlock Text="{Binding DisplayName}"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                                   VerticalAlignment="Center" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Spacing="6" Margin="8,0,0,0">
+                            <TextBlock Text="{services:Tr '设备'}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource SecondaryTextBrush}" />
+                            <ComboBox HorizontalAlignment="Stretch"
+                                      Height="36"
+                                      IsEnabled="{Binding HasOutputDevices}"
+                                      ItemsSource="{Binding OutputDevices}"
+                                      SelectedItem="{Binding SelectedOutputDevice, Mode=TwoWay}"
+                                      Background="{DynamicResource SubSurfaceBrush}"
+                                      BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                                      Foreground="{DynamicResource PrimaryTextBrush}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="audioOut:AudioDeviceInfo">
+                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{Binding Kind, StringFormat='[{0}]'}"
+                                                       FontSize="11"
+                                                       FontWeight="Bold"
+                                                       Foreground="{DynamicResource AccentGlowBrush}"
+                                                       Margin="0,0,6,0"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding Name}"
+                                                       Foreground="{DynamicResource PrimaryTextBrush}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2"
+                                                       Text="★"
+                                                       FontSize="11"
+                                                       Foreground="{DynamicResource AccentGlowBrush}"
+                                                       IsVisible="{Binding IsDefault}"
+                                                       Margin="6,0,0,0"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <TextBlock Text="{Binding NoOutputDevicesHint}"
+                                       IsVisible="{Binding !HasOutputDevices}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource MutedTextBrush}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Buffer Slider -->
+                    <Border Background="{DynamicResource SubSurfaceBrush}"
+                            BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="14,10">
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Grid.Column="0"
+                                           Text="{services:Tr '缓冲大小（毫秒）'}"
+                                           FontSize="12.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource PrimaryTextBrush}"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding BufferDisplayText}"
+                                           FontSize="12.5"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource AccentGlowBrush}"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                            <Slider Minimum="50"
+                                    Maximum="500"
+                                    TickFrequency="10"
+                                    IsSnapToTickEnabled="True"
+                                    Value="{Binding BufferMilliseconds, Mode=TwoWay}" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="{Binding AudioApplyStatusText}"
+                               IsVisible="{Binding HasAudioApplyStatus}"
+                               FontSize="11.5"
+                               Foreground="{DynamicResource AccentGlowBrush}"
+                               TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
+
+            <!-- 4. Desktop Pet & System Integration Card -->
+            <Border Background="{DynamicResource SurfaceCardBrush}"
+                    BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="14"
+                    Padding="20">
+                <StackPanel Spacing="14">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Grid.Column="0"
+                                Margin="0,0,14,0"
+                                Width="40" Height="40"
+                                CornerRadius="10"
+                                Background="{DynamicResource NavActiveBgBrush}"
+                                BorderBrush="{DynamicResource NavActiveBorderBrush}"
+                                BorderThickness="1"
+                                VerticalAlignment="Center">
+                            <controls:FluentIcon Kind="Favorites" IconSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+
+                        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <TextBlock Text="{services:Tr '桌面宠物（看板娘）'}"
+                                       FontWeight="SemiBold"
+                                       FontSize="15"
+                                       Foreground="{DynamicResource PrimaryTextBrush}" />
+                            <TextBlock Text="{services:Tr '在桌面悬浮展示芙宁娜动态看板娘，支持律动同步、拖拽定位与快捷播放控制。'}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource SecondaryTextBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <Border Grid.Column="2"
+                                Background="{DynamicResource SubSurfaceBrush}"
+                                BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="10,5"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="{Binding DesktopPetStatusText}"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentGlowBrush}" />
+                        </Border>
+                    </Grid>
+
+                    <!-- FurinaPet Toggle & Bubble Theme -->
+                    <Grid ColumnDefinitions="*,*">
+                        <Border Grid.Column="0"
+                                Margin="0,0,8,0"
+                                Background="{DynamicResource SubSurfaceBrush}"
+                                BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="14,10">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center" Margin="0,0,10,0">
+                                    <TextBlock Text="{services:Tr '显示/隐藏看板娘'}"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource PrimaryTextBrush}" />
+                                    <TextBlock Text="FurinaPet"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource MutedTextBrush}" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1"
+                                              IsChecked="{Binding DesktopPetEnabled, Mode=TwoWay}"
+                                              OnContent="{services:Tr '开启'}"
+                                              OffContent="{services:Tr '关闭'}"
+                                              VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+
+                        <Border Grid.Column="1"
+                                Margin="8,0,0,0"
+                                Background="{DynamicResource SubSurfaceBrush}"
+                                BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="14,10">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="{services:Tr '歌词气泡样式'}"
+                                           FontSize="12.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource PrimaryTextBrush}" />
+                                <ComboBox HorizontalAlignment="Stretch"
+                                          Height="34"
+                                          ItemsSource="{Binding PetBubbleThemes}"
+                                          SelectedItem="{Binding SelectedPetBubbleThemeOption, Mode=TwoWay}"
+                                          Background="{DynamicResource SurfaceCardBrush}"
+                                          BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                                          Foreground="{DynamicResource PrimaryTextBrush}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:PetBubbleThemeOption">
+                                            <TextBlock Text="{Binding DisplayName}"
+                                                       Foreground="{DynamicResource PrimaryTextBrush}"
+                                                       VerticalAlignment="Center" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <Border Height="1" Background="{DynamicResource SurfaceCardBorderBrush}" Opacity="0.65" />
+
+                    <!-- System Integration Toggles -->
+                    <TextBlock Text="{services:Tr '系统与窗口设置'}"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource PrimaryTextBrush}" />
+
+                    <Border Background="{DynamicResource SubSurfaceBrush}"
+                            BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="14,10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center" Margin="0,0,14,0">
+                                <TextBlock Text="{services:Tr '窗口关闭时隐藏到托盘'}"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource PrimaryTextBrush}" />
+                                <TextBlock Text="{services:Tr '点击右上角关闭按钮时，保持应用在后台运行，双击托盘图标恢复窗口。'}"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1"
+                                          IsChecked="{Binding MinimizeToTray, Mode=TwoWay}"
+                                          OnContent="{services:Tr '开启'}"
+                                          OffContent="{services:Tr '关闭'}"
+                                          VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+
+                    <Border Background="{DynamicResource SubSurfaceBrush}"
+                            BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="14,10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center" Margin="0,0,14,0">
+                                <TextBlock Text="{services:Tr '播放音乐时阻止系统休眠'}"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource PrimaryTextBrush}" />
+                                <TextBlock Text="{services:Tr '在音频高保真播放期间保持系统唤醒，避免 Windows 进入睡眠导致播放中断。'}"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1"
+                                          IsChecked="{Binding PreventSleepDuringPlayback, Mode=TwoWay}"
+                                          OnContent="{services:Tr '开启'}"
+                                          OffContent="{services:Tr '关闭'}"
+                                          VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- 5. Library Integrity Check & Repair (CheckRepair) Card -->
+            <Border Background="{DynamicResource SurfaceCardBrush}"
+                    BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="14"
+                    Padding="20">
+                <StackPanel Spacing="14">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Grid.Column="0"
+                                Margin="0,0,14,0"
+                                Width="40" Height="40"
+                                CornerRadius="10"
+                                Background="{DynamicResource NavActiveBgBrush}"
+                                BorderBrush="{DynamicResource NavActiveBorderBrush}"
+                                BorderThickness="1"
+                                VerticalAlignment="Center">
+                            <controls:FluentIcon Kind="DiagnosticLog" IconSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+
+                        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <TextBlock Text="{services:Tr '检查与修复'}"
+                                       FontWeight="SemiBold"
+                                       FontSize="15"
+                                       Foreground="{DynamicResource PrimaryTextBrush}" />
+                            <TextBlock Text="{services:Tr '扫描曲库文件完整性并补齐'}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource SecondaryTextBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Button Classes="glass-btn"
+                                    IsEnabled="{Binding CanStartCheck}"
+                                    Click="OnStartCheckRepairClick">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <controls:FluentIcon Kind="Play" IconSize="14" />
+                                    <TextBlock Text="{services:Tr '扫描曲库文件完整性并补齐'}" FontSize="12" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Classes="glass-btn"
+                                    IsVisible="{Binding IsCheckingLibrary}"
+                                    Click="OnCancelCheckRepairClick">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <controls:FluentIcon Kind="Stop" IconSize="14" />
+                                    <TextBlock Text="{services:Tr '停止完整性扫描'}" FontSize="12" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <CheckBox IsChecked="{Binding EnableOnlineLookup, Mode=TwoWay}"
+                              IsEnabled="{Binding CanStartCheck}"
+                              Content="{services:Tr '启用在线多平台自动补全标签、歌词与封面（网易云 / QQ 音乐 / Apple Music）'}"
+                              Foreground="{DynamicResource SecondaryTextBrush}"
+                              FontSize="12" />
+
+                    <ProgressBar Minimum="0"
+                                 Maximum="100"
+                                 Value="{Binding CheckProgressPercent}"
+                                 Height="7" />
+
+                    <Border Background="{DynamicResource SubSurfaceBrush}"
+                            BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="12">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{Binding CheckStatusText}"
+                                       FontSize="12.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource PrimaryTextBrush}"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding CheckSummaryText}"
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource SecondaryTextBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
         </StackPanel>
     </ScrollViewer>
 </UserControl>

@@ -1,0 +1,45 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    x:Class="FurinaPlayer.Avalonia.Themes.LiquidGlassDark">
+    <!-- Surfaces -->
+    <SolidColorBrush x:Key="AppRootBgBrush" Color="#0A0F1D" />
+    <SolidColorBrush x:Key="SidebarBgBrush" Color="#10FFFFFF" />
+    <SolidColorBrush x:Key="TitleBarBgBrush" Color="#08FFFFFF" />
+    <SolidColorBrush x:Key="SurfaceCardBrush" Color="#15FFFFFF" />
+    <SolidColorBrush x:Key="SurfaceCardBorderBrush" Color="#28FFFFFF" />
+    <SolidColorBrush x:Key="SubSurfaceBrush" Color="#15000000" />
+    <SolidColorBrush x:Key="MiniPlayerBgBrush" Color="#CC0B1222" />
+    <SolidColorBrush x:Key="DashboardCardBgBrush" Color="#8C121B2E" />
+    <SolidColorBrush x:Key="DashboardCardBorderBrush" Color="#38FFFFFF" />
+    <SolidColorBrush x:Key="DashboardTileBgBrush" Color="#1EFFFFFF" />
+    <SolidColorBrush x:Key="DashboardPillActiveBgBrush" Color="#3DFFFFFF" />
+    <SolidColorBrush x:Key="DashboardPillIdleBgBrush" Color="#18FFFFFF" />
+
+    <!-- Typography -->
+    <SolidColorBrush x:Key="PrimaryTextBrush" Color="#F8FAFC" />
+    <SolidColorBrush x:Key="SecondaryTextBrush" Color="#94A3B8" />
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#64748B" />
+
+    <!-- Accents -->
+    <SolidColorBrush x:Key="AccentBrush" Color="#0078D4" />
+    <SolidColorBrush x:Key="AccentGlowBrush" Color="#38BDF8" />
+
+    <!-- Glass Buttons -->
+    <SolidColorBrush x:Key="GlassBtnBgBrush" Color="#22FFFFFF" />
+    <SolidColorBrush x:Key="GlassBtnHoverBrush" Color="#3AFFFFFF" />
+    <SolidColorBrush x:Key="GlassBtnPressedBrush" Color="#15FFFFFF" />
+    <SolidColorBrush x:Key="GlassBtnBorderBrush" Color="#33FFFFFF" />
+
+    <!-- Navigation -->
+    <SolidColorBrush x:Key="NavActiveBgBrush" Color="#250078D4" />
+    <SolidColorBrush x:Key="NavActiveFgBrush" Color="#38BDF8" />
+    <SolidColorBrush x:Key="NavActiveBorderBrush" Color="#4038BDF8" />
+    <SolidColorBrush x:Key="NavIdleFgBrush" Color="#94A3B8" />
+    <SolidColorBrush x:Key="NavHoverBgBrush" Color="#1FFFFFFF" />
+
+    <!-- Dividers & Acrylic -->
+    <SolidColorBrush x:Key="DividerBrush" Color="#20FFFFFF" />
+    <Color x:Key="AcrylicTintColor">#090E17</Color>
+    <x:Double x:Key="AcrylicTintOpacity">0.75</x:Double>
+    <x:Double x:Key="AcrylicMaterialOpacity">0.70</x:Double>
+</ResourceDictionary>

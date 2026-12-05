@@ -25,3 +25,14 @@ project.assets.json
 
 ## Keep Lib Native & Reference Assemblies
 !/lib/*.dll
+
+## Dev Docs, Screenshots & Secrets
+docs/
+*.log
+*.zip
+.env
+.env.*
+secrets.*
+*.pfx
+*.key
+

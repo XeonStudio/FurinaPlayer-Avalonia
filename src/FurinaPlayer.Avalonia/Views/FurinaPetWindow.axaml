@@ -1,0 +1,160 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:FurinaPlayer.Avalonia.Controls"
+        x:Class="FurinaPlayer.Avalonia.Views.FurinaPetWindow"
+        Title="Furina Pet"
+        Width="320"
+        Height="290"
+        SystemDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        CanResize="False">
+
+    <Grid x:Name="RootHost"
+          RowDefinitions="Auto,*,Auto"
+          Background="Transparent"
+          PointerEntered="OnRootPointerEntered"
+          PointerExited="OnRootPointerExited">
+
+        <!-- Row 0: Speech / Track Bubble -->
+        <Panel x:Name="BubbleContainer"
+               Grid.Row="0"
+               HorizontalAlignment="Center"
+               Margin="12,10,12,4"
+               IsVisible="False"
+               IsHitTestVisible="False">
+            <Border x:Name="BubbleBorder"
+                    Background="#F4FFFFFF"
+                    BorderBrush="#343993"
+                    BorderThickness="2"
+                    CornerRadius="10"
+                    Padding="18,7"
+                    MinWidth="120"
+                    MaxWidth="288">
+                <TextBlock x:Name="BubbleText"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Foreground="#232B5C"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap"
+                           MaxLines="2"
+                           TextTrimming="CharacterEllipsis" />
+            </Border>
+
+            <!-- Bubble Theme Corner Stickers -->
+            <Image x:Name="BubbleTlImage"
+                   Width="24"
+                   Height="24"
+                   HorizontalAlignment="Left"
+                   VerticalAlignment="Top"
+                   Margin="-8,-8,0,0"
+                   Stretch="Uniform"
+                   IsHitTestVisible="False" />
+            <Image x:Name="BubbleTrImage"
+                   Width="24"
+                   Height="24"
+                   HorizontalAlignment="Right"
+                   VerticalAlignment="Top"
+                   Margin="0,-8,-8,0"
+                   Stretch="Uniform"
+                   IsHitTestVisible="False" />
+            <Image x:Name="BubbleBlImage"
+                   Width="24"
+                   Height="24"
+                   HorizontalAlignment="Left"
+                   VerticalAlignment="Bottom"
+                   Margin="-8,0,0,-8"
+                   Stretch="Uniform"
+                   IsHitTestVisible="False" />
+            <Image x:Name="BubbleBrImage"
+                   Width="24"
+                   Height="24"
+                   HorizontalAlignment="Right"
+                   VerticalAlignment="Bottom"
+                   Margin="0,0,-8,-8"
+                   Stretch="Uniform"
+                   IsHitTestVisible="False" />
+        </Panel>
+
+        <!-- Row 1: Furina Animated Pet Surface -->
+        <Border x:Name="PetHitArea"
+                Grid.Row="1"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                Width="180"
+                Height="160"
+                Background="Transparent"
+                Cursor="Hand"
+                PointerPressed="OnPetPointerPressed"
+                PointerMoved="OnPetPointerMoved"
+                PointerReleased="OnPetPointerReleased">
+            <Image x:Name="PetImage"
+                   Stretch="Uniform"
+                   RenderOptions.BitmapInterpolationMode="HighQuality"
+                   IsHitTestVisible="False" />
+        </Border>
+
+        <!-- Row 2: Hover Compact Frosted Mini Transport Pill -->
+        <Border x:Name="TransportPill"
+                Grid.Row="2"
+                HorizontalAlignment="Center"
+                Margin="0,4,0,8"
+                Padding="8,4"
+                CornerRadius="16"
+                Background="#DC0F172A"
+                BorderBrush="#6638BDF8"
+                BorderThickness="1"
+                Opacity="0"
+                IsHitTestVisible="False">
+            <Border.Transitions>
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.18" />
+                </Transitions>
+            </Border.Transitions>
+
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Button x:Name="BtnPrev"
+                        Classes="transport-circle"
+                        Width="26"
+                        Height="26"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Click="OnPreviousClick">
+                    <controls:FluentIcon Kind="Previous" IconSize="13" />
+                </Button>
+
+                <Button x:Name="BtnPlayPause"
+                        Classes="transport-circle"
+                        Width="28"
+                        Height="28"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Click="OnPlayPauseClick">
+                    <controls:FluentIcon x:Name="IconPlayPause" Kind="Play" IconSize="15" />
+                </Button>
+
+                <Button x:Name="BtnNext"
+                        Classes="transport-circle"
+                        Width="26"
+                        Height="26"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Click="OnNextClick">
+                    <controls:FluentIcon Kind="Next" IconSize="13" />
+                </Button>
+
+                <Button x:Name="BtnHide"
+                        Classes="transport-circle"
+                        Width="26"
+                        Height="26"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Click="OnHideClick">
+                    <controls:FluentIcon Kind="WindowClose" IconSize="12" />
+                </Button>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

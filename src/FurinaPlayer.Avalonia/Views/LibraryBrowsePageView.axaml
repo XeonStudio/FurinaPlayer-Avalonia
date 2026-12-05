@@ -1,0 +1,426 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:FurinaPlayer.Avalonia.Controls"
+             xmlns:services="using:FurinaPlayer.Avalonia.Services"
+             xmlns:views="using:FurinaPlayer.Avalonia.Views"
+             xmlns:vm="using:FurinaPlayer.Avalonia.ViewModels"
+             xmlns:models="using:FurinaPlayer.Core.Models"
+             x:Class="FurinaPlayer.Avalonia.Views.LibraryBrowsePageView"
+             x:DataType="vm:LibraryBrowseViewModel">
+
+    <UserControl.Resources>
+        <views:TrackFormatBadgeConverter x:Key="TrackFormatBadgeConverter" />
+        <views:AlbumTrackCountConverter x:Key="AlbumTrackCountConverter" />
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Button.browse-tab">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.browse-tab:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource NavHoverBgBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+        </Style>
+        <Style Selector="Button.browse-tab.active">
+            <Setter Property="Background" Value="{DynamicResource NavActiveBgBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentGlowBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource NavActiveBorderBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Border.album-card">
+            <Setter Property="Background" Value="{DynamicResource SurfaceCardBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SurfaceCardBorderBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Border.album-card:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentGlowBrush}" />
+            <Setter Property="Background" Value="{DynamicResource NavHoverBgBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*" Margin="24,16,24,16">
+        <!-- Header Bar -->
+        <Grid Grid.Row="0" RowDefinitions="Auto,Auto" Margin="0,0,0,16">
+            <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,230">
+                <!-- Mode Switcher Tabs -->
+                <Border Grid.Column="0"
+                        Background="{DynamicResource SurfaceCardBrush}"
+                        BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="4">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <Button Classes="browse-tab"
+                                Classes.active="{Binding IsAlbumsMode}"
+                                Click="OnSelectAlbumsClick">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <controls:FluentIcon Kind="AlbumGrid" IconSize="15" />
+                                <TextBlock Text="{services:Tr '专辑'}" FontSize="12" VerticalAlignment="Center" />
+                                <Border Background="{DynamicResource SubSurfaceBrush}"
+                                        CornerRadius="6"
+                                        Padding="5,1"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding TotalAlbumCount}"
+                                               FontSize="10"
+                                               Foreground="{DynamicResource AccentGlowBrush}" />
+                                </Border>
+                            </StackPanel>
+                        </Button>
+
+                        <Button Classes="browse-tab"
+                                Classes.active="{Binding IsSongsMode}"
+                                Click="OnSelectSongsClick">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <controls:FluentIcon Kind="MusicHero" IconSize="15" />
+                                <TextBlock Text="{services:Tr '全部歌曲'}" FontSize="12" VerticalAlignment="Center" />
+                                <Border Background="{DynamicResource SubSurfaceBrush}"
+                                        CornerRadius="6"
+                                        Padding="5,1"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding TotalTrackCount}"
+                                               FontSize="10"
+                                               Foreground="{DynamicResource AccentGlowBrush}" />
+                                </Border>
+                            </StackPanel>
+                        </Button>
+
+                        <Button Classes="browse-tab"
+                                Classes.active="{Binding IsFavoritesMode}"
+                                Click="OnSelectFavoritesClick">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <controls:FluentIcon Kind="Favorites" IconSize="15" />
+                                <TextBlock Text="{services:Tr '我的收藏'}" FontSize="12" VerticalAlignment="Center" />
+                                <Border Background="{DynamicResource SubSurfaceBrush}"
+                                        CornerRadius="6"
+                                        Padding="5,1"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding FavoriteTrackCount}"
+                                               FontSize="10"
+                                               Foreground="{DynamicResource AccentGlowBrush}" />
+                                </Border>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <!-- Sort Selector -->
+                <ComboBox Grid.Column="2"
+                          ItemsSource="{Binding SortOptions}"
+                          SelectedItem="{Binding SelectedSortOption, Mode=TwoWay}"
+                          Width="112"
+                          Height="34"
+                          Margin="0,0,6,0"
+                          VerticalAlignment="Center">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SortModeOption">
+                            <TextBlock Text="{Binding Label}" FontSize="12" VerticalAlignment="Center" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <!-- Sort Direction -->
+                <Button Grid.Column="3"
+                        Classes="glass-btn"
+                        Width="34"
+                        Height="34"
+                        Padding="0"
+                        Margin="0,0,8,0"
+                        Click="OnToggleSortDirectionClick"
+                        ToolTip.Tip="{services:Tr '切换升序/降序'}">
+                    <TextBlock Text="{Binding SortDirectionText}" FontSize="13" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                </Button>
+
+                <!-- Play All -->
+                <Button Grid.Column="4"
+                        Classes="glass-btn"
+                        Margin="0,0,8,0"
+                        Click="OnPlayAllClick">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <controls:FluentIcon Kind="Play" IconSize="16" />
+                        <TextBlock Text="{services:Tr '播放'}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <!-- Refresh -->
+                <Button Grid.Column="5"
+                        Classes="glass-btn"
+                        Margin="0,0,10,0"
+                        Click="OnRefreshClick"
+                        ToolTip.Tip="{services:Tr '立即扫描'}">
+                    <controls:FluentIcon Kind="RefreshReset" IconSize="17" />
+                </Button>
+
+                <!-- Search Box -->
+                <TextBox Grid.Column="6"
+                         Classes="clearButton"
+                         Watermark="{services:Tr '搜索歌曲 / 专辑 / 艺术家'}"
+                         Text="{Binding SearchText, Mode=TwoWay}"
+                         Height="34"
+                         CornerRadius="8"
+                         Background="{DynamicResource SurfaceCardBrush}"
+                         BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                         Foreground="{DynamicResource PrimaryTextBrush}"
+                         VerticalAlignment="Center">
+                    <TextBox.InnerLeftContent>
+                        <controls:FluentIcon Kind="Search" IconSize="16" Margin="10,0,4,0" VerticalAlignment="Center" />
+                    </TextBox.InnerLeftContent>
+                </TextBox>
+            </Grid>
+
+            <!-- Title & Summary -->
+            <Grid Grid.Row="1" Margin="0,14,0,0" ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Grid.Column="0"
+                           Text="{Binding ModeTitle}"
+                           FontSize="20"
+                           FontWeight="Bold"
+                           Foreground="{DynamicResource PrimaryTextBrush}"
+                           VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2"
+                           Text="{Binding SummaryText}"
+                           FontSize="13"
+                           Foreground="{DynamicResource SecondaryTextBrush}"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </Grid>
+
+        <!-- Content Area -->
+        <Panel Grid.Row="1">
+            <!-- Albums Grid -->
+            <ScrollViewer IsVisible="{Binding IsAlbumsMode}">
+                <ItemsControl ItemsSource="{Binding VisibleAlbums}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:Album">
+                            <Border Classes="album-card"
+                                    Width="178"
+                                    Margin="8"
+                                    Padding="12"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Tapped="OnAlbumCardTapped">
+                                <StackPanel Spacing="8">
+                                    <Border Width="152"
+                                            Height="152"
+                                            CornerRadius="10"
+                                            ClipToBounds="True"
+                                            Background="{DynamicResource SubSurfaceBrush}">
+                                        <Panel>
+                                            <controls:FluentIcon Kind="Albums"
+                                                                 IconSize="64"
+                                                                 HorizontalAlignment="Center"
+                                                                 VerticalAlignment="Center" />
+                                            <Image views:CoverLoader.Path="{Binding CoverPath}"
+                                                   views:CoverLoader.DecodeWidth="200"
+                                                   Stretch="UniformToFill" />
+                                        </Panel>
+                                    </Border>
+
+                                    <TextBlock Text="{Binding Name}"
+                                               FontWeight="Bold"
+                                               FontSize="13"
+                                               Foreground="{DynamicResource PrimaryTextBrush}"
+                                               TextTrimming="CharacterEllipsis" />
+
+                                    <TextBlock Text="{Binding Artist}"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                               TextTrimming="CharacterEllipsis" />
+
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding TrackCount, Converter={StaticResource AlbumTrackCountConverter}}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource AccentGlowBrush}"
+                                                   VerticalAlignment="Center" />
+                                        <Button Grid.Column="1"
+                                                Classes="transport-circle"
+                                                Width="28" Height="28"
+                                                Tag="{Binding}"
+                                                Click="OnPlayAlbumClick"
+                                                ToolTip.Tip="{services:Tr '播放'}">
+                                            <controls:FluentIcon Kind="Play" IconSize="15" />
+                                        </Button>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- Songs / Favorites List -->
+            <Border Background="{DynamicResource SubSurfaceBrush}"
+                    BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    ClipToBounds="True"
+                    IsVisible="{Binding !IsAlbumsMode}">
+                <Grid RowDefinitions="38,*">
+                    <Border Grid.Row="0"
+                            Background="{DynamicResource SurfaceCardBrush}"
+                            BorderBrush="{DynamicResource DividerBrush}"
+                            BorderThickness="0,0,0,1">
+                        <Grid ColumnDefinitions="42,46,3*,2*,2*,120,70,88" Margin="12,0">
+                            <TextBlock Grid.Column="0" Text="#" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{services:Tr '封面'}" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Text="{services:Tr '歌名 / 歌手'}" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="3" Text="{services:Tr '艺人'}" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="4" Text="{services:Tr '专辑'}" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="5" Text="{services:Tr '格式'}" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="6" Text="{services:Tr '时长'}" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Column="7" Text="{services:Tr '操作'}" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        </Grid>
+                    </Border>
+
+                    <ListBox Grid.Row="1"
+                             ItemsSource="{Binding VisibleTracks}"
+                             SelectedItem="{Binding SelectedTrack, Mode=TwoWay}"
+                             Background="Transparent"
+                             DoubleTapped="OnTrackDoubleTapped">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:Track">
+                                <Grid ColumnDefinitions="42,46,3*,2*,2*,120,70,88" Margin="0,4" Height="42">
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding TrackNumber}"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource MutedTextBrush}"
+                                               VerticalAlignment="Center" />
+
+                                    <Border Grid.Column="1"
+                                            Width="34" Height="34"
+                                            CornerRadius="6"
+                                            ClipToBounds="True"
+                                            Background="{DynamicResource NavActiveBgBrush}"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center">
+                                        <Panel>
+                                            <controls:FluentIcon Kind="MusicHero" IconSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <Image views:CoverLoader.Path="{Binding CoverPath}"
+                                                   views:CoverLoader.DecodeWidth="64"
+                                                   Stretch="UniformToFill" />
+                                        </Panel>
+                                    </Border>
+
+                                    <TextBlock Grid.Column="2"
+                                               Text="{Binding DisplayTitle}"
+                                               FontWeight="SemiBold"
+                                               FontSize="13"
+                                               Foreground="{DynamicResource PrimaryTextBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,0,8,0"
+                                               VerticalAlignment="Center" />
+
+                                    <TextBlock Grid.Column="3"
+                                               Text="{Binding Artist}"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,0,8,0"
+                                               VerticalAlignment="Center" />
+
+                                    <TextBlock Grid.Column="4"
+                                               Text="{Binding Album}"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,0,8,0"
+                                               VerticalAlignment="Center" />
+
+                                    <Border Grid.Column="5"
+                                            Background="{DynamicResource NavActiveBgBrush}"
+                                            BorderBrush="{DynamicResource NavActiveBorderBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="5"
+                                            Padding="7,2"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding ., Converter={StaticResource TrackFormatBadgeConverter}}"
+                                                   FontSize="10"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource AccentGlowBrush}" />
+                                    </Border>
+
+                                    <TextBlock Grid.Column="6"
+                                               Text="{Binding DurationText}"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Center" />
+
+                                    <StackPanel Grid.Column="7"
+                                                Orientation="Horizontal"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                Spacing="6">
+                                        <Button Classes="transport-circle"
+                                                Width="28" Height="28"
+                                                Tag="{Binding}"
+                                                Click="OnPlayTrackClick"
+                                                ToolTip.Tip="{services:Tr '播放'}">
+                                            <controls:FluentIcon Kind="Play" IconSize="15" />
+                                        </Button>
+
+                                        <Button Classes="transport-circle"
+                                                Width="28" Height="28"
+                                                Tag="{Binding}"
+                                                Click="OnToggleFavoriteClick"
+                                                ToolTip.Tip="{services:Tr '我的收藏'}">
+                                            <Panel>
+                                                <TextBlock Text="♥"
+                                                           FontSize="13"
+                                                           Foreground="{DynamicResource AccentGlowBrush}"
+                                                           IsVisible="{Binding IsFavorite}"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center" />
+                                                <TextBlock Text="♡"
+                                                           FontSize="13"
+                                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                                           IsVisible="{Binding !IsFavorite}"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center" />
+                                            </Panel>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <!-- Empty State Overlay -->
+            <Border IsVisible="{Binding IsEmpty}"
+                    Background="{DynamicResource SurfaceCardBrush}"
+                    BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="28"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <StackPanel Spacing="10" HorizontalAlignment="Center">
+                    <controls:FluentIcon Kind="MusicHero" IconSize="44" HorizontalAlignment="Center" />
+                    <TextBlock Text="{services:Tr '曲库内暂无可检查的音乐文件'}"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource PrimaryTextBrush}"
+                               HorizontalAlignment="Center" />
+                </StackPanel>
+            </Border>
+        </Panel>
+    </Grid>
+</UserControl>

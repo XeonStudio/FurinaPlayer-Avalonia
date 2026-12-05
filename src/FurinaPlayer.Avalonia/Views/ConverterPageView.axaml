@@ -1,0 +1,943 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:FurinaPlayer.Avalonia.Controls"
+             xmlns:services="using:FurinaPlayer.Avalonia.Services"
+             xmlns:vm="using:FurinaPlayer.Avalonia.ViewModels"
+             x:Class="FurinaPlayer.Avalonia.Views.ConverterPageView"
+             x:DataType="vm:ConverterViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Button.toolbox-nav">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.toolbox-nav:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SubSurfaceBrush}" />
+        </Style>
+        <Style Selector="Button.toolbox-nav.active">
+            <Setter Property="Background" Value="{DynamicResource NavActiveBgBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource NavActiveBorderBrush}" />
+        </Style>
+        <Style Selector="Button.toolbox-primary">
+            <Setter Property="Background" Value="#0EA5E9" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="14,7" />
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.toolbox-primary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#0284C7" />
+        </Style>
+        <Style Selector="Button.toolbox-primary:disabled">
+            <Setter Property="Opacity" Value="0.52" />
+        </Style>
+        <Style Selector="Button.toolbox-primary:disabled /template/ ContentPresenter">
+            <Setter Property="Background" Value="#64748B" />
+            <Setter Property="TextElement.Foreground" Value="#F8FAFC" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid ColumnDefinitions="232,1,*">
+        <!-- ===================================================================== -->
+        <!-- Left Toolbox Sidebar (TOOLBOX · FurinaPlayer · 音频工具集)              -->
+        <!-- ===================================================================== -->
+        <Border Grid.Column="0"
+                Background="{DynamicResource SubSurfaceBrush}"
+                Padding="14,18">
+            <StackPanel Spacing="16">
+                <!-- Brand Header -->
+                <StackPanel Spacing="2" Margin="6,0,6,4">
+                    <TextBlock Text="TOOLBOX"
+                               FontSize="10.5"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource MutedTextBrush}" />
+                    <TextBlock Text="FurinaPlayer"
+                               FontSize="19"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource PrimaryTextBrush}" />
+                    <TextBlock Text="{services:Tr '音频工具集'}"
+                               FontSize="12"
+                               Foreground="{DynamicResource SecondaryTextBrush}" />
+                </StackPanel>
+
+                <!-- Section 1: 格式与标签 -->
+                <StackPanel Spacing="6">
+                    <TextBlock Text="{services:Tr '格式与标签'}"
+                               FontSize="11.5"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource MutedTextBrush}"
+                               Margin="6,0,0,2" />
+
+                    <Button Classes="toolbox-nav"
+                            Classes.active="{Binding IsConverterMode}"
+                            Click="OnSelectConverterModeClick">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <controls:FluentIcon Grid.Column="0" Kind="Converter" IconSize="17" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="{services:Tr '格式转换'}"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource PrimaryTextBrush}" />
+                                <TextBlock Text="{services:Tr 'NCM / MGG 解密与无损转码'}"
+                                           FontSize="10.5"
+                                           Foreground="{DynamicResource MutedTextBrush}"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="2"
+                                       Text="✓"
+                                       FontSize="12"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentGlowBrush}"
+                                       IsVisible="{Binding IsConverterMode}"
+                                       Margin="6,0,0,0"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                    </Button>
+
+                    <Button Classes="toolbox-nav"
+                            Classes.active="{Binding IsWorkbenchMode}"
+                            Click="OnSelectWorkbenchModeClick">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <controls:FluentIcon Grid.Column="0" Kind="AudioEditor" IconSize="17" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="{services:Tr '工作台'}"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource PrimaryTextBrush}" />
+                                <TextBlock Text="{services:Tr '批量标签清洗与文件整理'}"
+                                           FontSize="10.5"
+                                           Foreground="{DynamicResource MutedTextBrush}"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="2"
+                                       Text="✓"
+                                       FontSize="12"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentGlowBrush}"
+                                       IsVisible="{Binding IsWorkbenchMode}"
+                                       Margin="6,0,0,0"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                    </Button>
+                </StackPanel>
+
+                <!-- Section 2: 声学与听感 -->
+                <StackPanel Spacing="6">
+                    <TextBlock Text="{services:Tr '声学与听感'}"
+                               FontSize="11.5"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource MutedTextBrush}"
+                               Margin="6,4,0,2" />
+
+                    <Button Classes="toolbox-nav"
+                            Classes.active="{Binding IsHearingTestMode}"
+                            Click="OnSelectHearingTestModeClick">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <controls:FluentIcon Grid.Column="0" Kind="Headphones" IconSize="17" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="{services:Tr '听力检测与黄金听感'}"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource PrimaryTextBrush}" />
+                                <TextBlock Text="{services:Tr '纯音测听与 EQ 补偿联动'}"
+                                           FontSize="10.5"
+                                           Foreground="{DynamicResource MutedTextBrush}"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="2"
+                                       Text="✓"
+                                       FontSize="12"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentGlowBrush}"
+                                       IsVisible="{Binding IsHearingTestMode}"
+                                       Margin="6,0,0,0"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Vertical Hairline Divider -->
+        <Border Grid.Column="1" Background="{DynamicResource DividerBrush}" />
+
+        <!-- ===================================================================== -->
+        <!-- Right Toolbox Content Host                                            -->
+        <!-- ===================================================================== -->
+        <Grid Grid.Column="2" Margin="20,16">
+
+            <!-- ================================================================= -->
+            <!-- TAB 0: 格式转换 (1:1 WinUI 3 Match)                                -->
+            <!-- ================================================================= -->
+            <Grid RowDefinitions="Auto,Auto,*" IsVisible="{Binding IsConverterMode}">
+                <!-- 1. Top Hero Action Header -->
+                <Border Grid.Row="0"
+                        Background="{DynamicResource SurfaceCardBrush}"
+                        BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="18,14"
+                        Margin="0,0,0,12">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Grid.Column="0"
+                                Width="38" Height="38"
+                                CornerRadius="9"
+                                Background="#0EA5E9"
+                                Margin="0,0,14,0"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="⇄"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="White"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Border>
+
+                        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                            <TextBlock Text="{services:Tr '音频格式转换与标签补全'}"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource PrimaryTextBrush}" />
+                            <TextBlock Text="{services:Tr '支持网易云 (.ncm)、QQ 音乐 (.mgg / .mflac)、酷狗 (.kgm / .vpr)、酷我 (.kwm) 解密转换为通用 MP3 / FLAC，并自动检查补齐元数据、内嵌歌词与专辑封面。'}"
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource SecondaryTextBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2"
+                                    Orientation="Horizontal"
+                                    Spacing="8"
+                                    Margin="14,0,0,0"
+                                    VerticalAlignment="Center">
+                            <Button Classes="glass-btn"
+                                    Padding="12,7"
+                                    IsEnabled="{Binding CanModifyQueue}"
+                                    Click="OnAddFilesClick">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <controls:FluentIcon Kind="FileAdd" IconSize="14" />
+                                    <TextBlock Text="{services:Tr '添加文件'}" FontSize="12" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="glass-btn"
+                                    Padding="12,7"
+                                    IsEnabled="{Binding CanModifyQueue}"
+                                    Click="OnAddFolderClick">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <controls:FluentIcon Kind="FolderScan" IconSize="14" />
+                                    <TextBlock Text="{services:Tr '添加文件夹'}" FontSize="12" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="toolbox-primary"
+                                    IsEnabled="{Binding CanStartConversion}"
+                                    Click="OnStartConversionClick">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="▶" FontSize="11" Foreground="White" VerticalAlignment="Center" />
+                                    <TextBlock Text="{services:Tr '开始转换'}" FontSize="12" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="glass-btn"
+                                    Padding="12,7"
+                                    IsVisible="{Binding IsConverting}"
+                                    Click="OnCancelConversionClick">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <controls:FluentIcon Kind="Stop" IconSize="14" />
+                                    <TextBlock Text="{services:Tr '停止转换'}" FontSize="12" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="glass-btn"
+                                    Padding="12,7"
+                                    IsEnabled="{Binding CanModifyQueue}"
+                                    Click="OnClearQueueClick">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <controls:FluentIcon Kind="ClearFilter" IconSize="14" />
+                                    <TextBlock Text="{services:Tr '清空列表'}" FontSize="12" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 2. Compact 2-Row Settings Card -->
+                <Border Grid.Row="1"
+                        Background="{DynamicResource SurfaceCardBrush}"
+                        BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="18,12"
+                        Margin="0,0,0,12">
+                    <StackPanel Spacing="10">
+                        <!-- Row 1: 目标格式 + 自动检查补齐 -->
+                        <Grid ColumnDefinitions="72,220,18,Auto,16,Auto">
+                            <TextBlock Grid.Column="0"
+                                       Text="{services:Tr '目标格式'}"
+                                       FontSize="12.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource PrimaryTextBrush}"
+                                       VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1"
+                                      ItemsSource="{Binding FormatOptions}"
+                                      SelectedItem="{Binding SelectedFormatOption, Mode=TwoWay}"
+                                      IsEnabled="{Binding CanModifyQueue}"
+                                      HorizontalAlignment="Stretch" />
+                            <CheckBox Grid.Column="3"
+                                      IsChecked="{Binding AutoEnrichMetadata, Mode=TwoWay}"
+                                      IsEnabled="{Binding CanModifyQueue}"
+                                      Content="{services:Tr '自动检查并补齐音乐元数据、内嵌歌词与专辑封面'}"
+                                      Foreground="{DynamicResource PrimaryTextBrush}"
+                                      FontSize="12"
+                                      VerticalAlignment="Center" />
+                            <CheckBox Grid.Column="5"
+                                      IsChecked="{Binding EnableOnlineEnrich, Mode=TwoWay}"
+                                      IsEnabled="{Binding CanModifyQueue}"
+                                      Content="{services:Tr '启用在线匹配'}"
+                                      Foreground="{DynamicResource SecondaryTextBrush}"
+                                      FontSize="12"
+                                      VerticalAlignment="Center" />
+                        </Grid>
+
+                        <!-- Row 2: 保存路径 + 浏览/打开目录 -->
+                        <Grid ColumnDefinitions="72,*,10,Auto,8,Auto,8,Auto">
+                            <TextBlock Grid.Column="0"
+                                       Text="{services:Tr '保存路径'}"
+                                       FontSize="12.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource PrimaryTextBrush}"
+                                       VerticalAlignment="Center" />
+                            <Border Grid.Column="1"
+                                    Background="{DynamicResource SubSurfaceBrush}"
+                                    BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="12,7">
+                                <TextBlock Text="{Binding OutputDirectoryDisplay}"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                            <Button Grid.Column="3"
+                                    Classes="glass-btn"
+                                    Padding="12,7"
+                                    IsEnabled="{Binding CanModifyQueue}"
+                                    Click="OnBrowseOutputFolderClick">
+                                <TextBlock Text="{services:Tr '浏览文件夹...'}" FontSize="12" />
+                            </Button>
+                            <Button Grid.Column="5"
+                                    Classes="glass-btn"
+                                    Padding="12,7"
+                                    IsVisible="{Binding HasCustomOutputDirectory}"
+                                    IsEnabled="{Binding CanModifyQueue}"
+                                    Click="OnResetOutputFolderClick">
+                                <TextBlock Text="{services:Tr '恢复同目录'}" FontSize="12" />
+                            </Button>
+                            <Button Grid.Column="7"
+                                    Classes="glass-btn"
+                                    Padding="12,7"
+                                    Click="OnOpenOutputDirectoryClick">
+                                <TextBlock Text="{services:Tr '打开输出目录'}" FontSize="12" />
+                            </Button>
+                        </Grid>
+
+                        <!-- Progress strip shown when queue has items or converting -->
+                        <StackPanel Spacing="5" IsVisible="{Binding HasQueueItems}">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <TextBlock Grid.Column="0" Text="{services:Tr '总进度'}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,10,0" />
+                                <TextBlock Grid.Column="1" Text="{Binding ConverterStatusText}" FontSize="11.5" Foreground="{DynamicResource AccentGlowBrush}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="2" Text="{Binding ProgressSummaryText}" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}" />
+                            </Grid>
+                            <ProgressBar Minimum="0" Maximum="100" Value="{Binding OverallProgressPercent}" Height="5" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- 3. Drop Zone / Queue List Card -->
+                <Border Grid.Row="2"
+                        x:Name="DropTargetBorder"
+                        DragDrop.AllowDrop="True"
+                        Background="{DynamicResource SurfaceCardBrush}"
+                        BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="16">
+                    <Grid>
+                        <!-- Centered Empty Drop Prompt (WinUI 3 Match) -->
+                        <Border IsVisible="{Binding !HasQueueItems}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="12"
+                                Padding="36,28"
+                                MaxWidth="420">
+                            <StackPanel Spacing="12" HorizontalAlignment="Center">
+                                <Border Width="44" Height="44"
+                                        CornerRadius="10"
+                                        Background="#0EA5E9"
+                                        HorizontalAlignment="Center">
+                                    <TextBlock Text="⇄"
+                                               FontSize="20"
+                                               FontWeight="Bold"
+                                               Foreground="White"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="{services:Tr '拖放 .ncm / .mgg / .kgm / .kwm 文件或文件夹到此处，或点击上方按钮添加'}"
+                                           FontSize="12.5"
+                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                           TextAlignment="Center"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Active Conversion Queue -->
+                        <ListBox IsVisible="{Binding HasQueueItems}"
+                                 ItemsSource="{Binding QueueItems}"
+                                 Background="Transparent">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel />
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ConverterQueueItem">
+                                    <Border Background="{DynamicResource SubSurfaceBrush}"
+                                            BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="12,8"
+                                            Margin="0,3">
+                                        <Grid ColumnDefinitions="Auto,*,150,90,Auto">
+                                            <Border Grid.Column="0"
+                                                    Background="{DynamicResource NavActiveBgBrush}"
+                                                    BorderBrush="{DynamicResource NavActiveBorderBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="6"
+                                                    Padding="8,3"
+                                                    Margin="0,0,10,0"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding SourceExtension}"
+                                                           FontSize="10.5"
+                                                           FontWeight="Bold"
+                                                           Foreground="{DynamicResource AccentGlowBrush}" />
+                                            </Border>
+
+                                            <StackPanel Grid.Column="1" Spacing="2" Margin="0,0,10,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding FileName}"
+                                                           FontSize="13"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource PrimaryTextBrush}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding TagSummaryText}"
+                                                           FontSize="11"
+                                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{Binding StatusText}"
+                                                       FontSize="12"
+                                                       Foreground="{DynamicResource AccentGlowBrush}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Margin="0,0,10,0"
+                                                       VerticalAlignment="Center" />
+
+                                            <ProgressBar Grid.Column="3"
+                                                         Minimum="0"
+                                                         Maximum="100"
+                                                         Value="{Binding ProgressPercent}"
+                                                         Height="6"
+                                                         Margin="0,0,10,0"
+                                                         VerticalAlignment="Center" />
+
+                                            <Button Grid.Column="4"
+                                                    Classes="glass-btn"
+                                                    Padding="8,4"
+                                                    Tag="{Binding}"
+                                                    ToolTip.Tip="{services:Tr '移除'}"
+                                                    Click="OnRemoveQueueItemClick">
+                                                <controls:FluentIcon Kind="Delete" IconSize="13" />
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ================================================================= -->
+            <!-- TAB 1: 工作台 (批量标签清洗与文件整理 — WinUI 3 二级界面)              -->
+            <!-- ================================================================= -->
+            <Grid RowDefinitions="Auto,Auto,*,Auto" IsVisible="{Binding IsWorkbenchMode}">
+                <!-- Header -->
+                <Border Grid.Row="0"
+                        Background="{DynamicResource SurfaceCardBrush}"
+                        BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="18,14"
+                        Margin="0,0,0,12">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                            <TextBlock Text="{services:Tr '工作台 · 批量标签与音频元数据整理'}"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource PrimaryTextBrush}" />
+                            <TextBlock Text="{Binding WorkbenchStatusText}"
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource AccentGlowBrush}"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Button Classes="toolbox-primary" Click="OnWbLoadLibraryClick">
+                                <TextBlock Text="{services:Tr '从音乐库载入'}" FontSize="12" FontWeight="SemiBold" Foreground="White" />
+                            </Button>
+                            <Button Classes="glass-btn" Padding="12,7" Click="OnWbAddFilesClick">
+                                <TextBlock Text="{services:Tr '添加音频文件'}" FontSize="12" />
+                            </Button>
+                            <Button Classes="glass-btn" Padding="12,7" Click="OnWbConsistencyCheckClick">
+                                <TextBlock Text="{services:Tr '一致性检查'}" FontSize="12" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Search & Selection Bar -->
+                <Border Grid.Row="1"
+                        Background="{DynamicResource SurfaceCardBrush}"
+                        BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="14,10"
+                        Margin="0,0,0,12">
+                    <Grid ColumnDefinitions="*,10,Auto,6,Auto,16,Auto">
+                        <TextBox Grid.Column="0"
+                                 Watermark="{services:Tr '筛选歌名、歌手、专辑或文件名...'}"
+                                 Text="{Binding WorkbenchSearchText, Mode=TwoWay}" />
+                        <Button Grid.Column="2" Classes="glass-btn" Padding="10,6" Click="OnWbSelectAllClick">
+                            <TextBlock Text="{services:Tr '全选'}" FontSize="12" />
+                        </Button>
+                        <Button Grid.Column="4" Classes="glass-btn" Padding="10,6" Click="OnWbDeselectAllClick">
+                            <TextBlock Text="{services:Tr '取消'}" FontSize="12" />
+                        </Button>
+                        <TextBlock Grid.Column="6"
+                                   Text="{Binding WorkbenchStatsText}"
+                                   FontSize="11.5"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- Main Split: Left Track Checklist + Right Batch Operations -->
+                <Grid Grid.Row="2" ColumnDefinitions="1.15*,14,1.0*">
+                    <!-- Left: Track Checklist -->
+                    <Border Grid.Column="0"
+                            Background="{DynamicResource SurfaceCardBrush}"
+                            BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="10">
+                        <ListBox ItemsSource="{Binding FilteredWorkbenchTracks}" Background="Transparent">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel />
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:WorkbenchTrackItem">
+                                    <Border Background="{DynamicResource SubSurfaceBrush}"
+                                            BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="10,7"
+                                            Margin="0,2">
+                                        <Grid ColumnDefinitions="Auto,38,*,Auto">
+                                            <CheckBox Grid.Column="0"
+                                                      IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                      Click="OnWbItemCheckClick"
+                                                      Margin="0,0,8,0"
+                                                      VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding TrackBadge}"
+                                                       FontSize="11"
+                                                       FontFamily="Consolas, Segoe UI"
+                                                       Foreground="{DynamicResource MutedTextBrush}"
+                                                       VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="2" Spacing="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}"
+                                                           FontSize="12.5"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource PrimaryTextBrush}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding MetaSummaryText}"
+                                                           FontSize="10.5"
+                                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="3"
+                                                       Text="{Binding FileName}"
+                                                       FontSize="10.5"
+                                                       Foreground="{DynamicResource MutedTextBrush}"
+                                                       MaxWidth="140"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Margin="8,0,0,0"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+
+                    <!-- Right: Batch Tag Editor, Action Group, Filename <-> Tag -->
+                    <ScrollViewer Grid.Column="2">
+                        <StackPanel Spacing="12">
+                            <!-- Card A: 批量标签编辑 -->
+                            <Border Background="{DynamicResource SurfaceCardBrush}"
+                                    BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Padding="14">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Text="{services:Tr '批量标签编辑 (留空项保持原值)'}"
+                                               FontSize="13"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource PrimaryTextBrush}" />
+                                    <Grid ColumnDefinitions="*,10,*" RowDefinitions="Auto,8,Auto,8,Auto">
+                                        <StackPanel Grid.Row="0" Grid.Column="0" Spacing="3">
+                                            <TextBlock Text="标题 (Title)" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                            <TextBox Watermark="保持不变" Text="{Binding WbTitleInput, Mode=TwoWay}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="0" Grid.Column="2" Spacing="3">
+                                            <TextBlock Text="艺术家 (Artist)" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                            <TextBox Watermark="保持不变" Text="{Binding WbArtistInput, Mode=TwoWay}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="2" Grid.Column="0" Spacing="3">
+                                            <TextBlock Text="专辑 (Album)" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                            <TextBox Watermark="保持不变" Text="{Binding WbAlbumInput, Mode=TwoWay}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="2" Grid.Column="2" Spacing="3">
+                                            <TextBlock Text="流派 (Genre)" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                            <TextBox Watermark="-" Text="{Binding WbGenreInput, Mode=TwoWay}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="4" Grid.Column="0" Spacing="3">
+                                            <TextBlock Text="音轨号 (Track)" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                            <TextBox Watermark="-" Text="{Binding WbTrackNumInput, Mode=TwoWay}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="4" Grid.Column="2" Spacing="3">
+                                            <TextBlock Text="年份 (Year)" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                            <TextBox Watermark="-" Text="{Binding WbYearInput, Mode=TwoWay}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Button Classes="toolbox-primary" HorizontalAlignment="Right" Click="OnWbApplyTagsClick">
+                                        <TextBlock Text="{services:Tr '保存选中曲目标签'}" FontSize="12" FontWeight="SemiBold" Foreground="White" />
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Card B: 动作组 (批量清洗选中曲目) -->
+                            <Border Background="{DynamicResource SurfaceCardBrush}"
+                                    BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Padding="14">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Text="{services:Tr '动作组 (批量清洗选中曲目)'}"
+                                               FontSize="13"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource PrimaryTextBrush}" />
+                                    <WrapPanel Orientation="Horizontal">
+                                        <Button Classes="glass-btn" Margin="0,0,6,6" Padding="10,5" Tag="trim" Click="OnWbActionClick"><TextBlock Text="去空格" FontSize="11.5" /></Button>
+                                        <Button Classes="glass-btn" Margin="0,0,6,6" Padding="10,5" Tag="upper" Click="OnWbActionClick"><TextBlock Text="全部大写" FontSize="11.5" /></Button>
+                                        <Button Classes="glass-btn" Margin="0,0,6,6" Padding="10,5" Tag="lower" Click="OnWbActionClick"><TextBlock Text="全部小写" FontSize="11.5" /></Button>
+                                        <Button Classes="glass-btn" Margin="0,0,6,6" Padding="10,5" Tag="title" Click="OnWbActionClick"><TextBlock Text="首字母大写" FontSize="11.5" /></Button>
+                                    </WrapPanel>
+                                    <Grid ColumnDefinitions="*,8,*,8,Auto">
+                                        <TextBox Grid.Column="0" Watermark="查找文本" Text="{Binding WbFindText, Mode=TwoWay}" />
+                                        <TextBox Grid.Column="2" Watermark="替换为" Text="{Binding WbReplaceText, Mode=TwoWay}" />
+                                        <Button Grid.Column="4" Classes="glass-btn" Padding="12,6" Click="OnWbReplaceClick">
+                                            <TextBlock Text="替换" FontSize="12" />
+                                        </Button>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Card C: 文件名与标签互转 -->
+                            <Border Background="{DynamicResource SurfaceCardBrush}"
+                                    BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Padding="14">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Text="{services:Tr '文件名与标签互转'}"
+                                               FontSize="13"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource PrimaryTextBrush}" />
+                                    <ComboBox SelectedIndex="{Binding WbPatternIndex, Mode=TwoWay}" HorizontalAlignment="Stretch">
+                                        <ComboBoxItem Content="{}{Artist} - {Title}" />
+                                        <ComboBoxItem Content="{}{Track} - {Title}" />
+                                        <ComboBoxItem Content="{}{Artist} - {Album} - {Title}" />
+                                    </ComboBox>
+                                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                                        <Button Classes="glass-btn" Padding="12,6" Click="OnWbExtractFromFilenameClick">
+                                            <TextBlock Text="{services:Tr '从文件名提取标签'}" FontSize="12" />
+                                        </Button>
+                                        <Button Classes="glass-btn" Padding="12,6" Click="OnWbRenameFilesClick">
+                                            <TextBlock Text="{services:Tr '按标签重命名文件'}" FontSize="12" />
+                                        </Button>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+
+            <!-- ================================================================= -->
+            <!-- TAB 2: 听力检测与黄金听感 (Audiogram 图表 + EQ 联动)               -->
+            <!-- ================================================================= -->
+            <ScrollViewer IsVisible="{Binding IsHearingTestMode}">
+                <StackPanel Spacing="12">
+                    <!-- Header + Apply Button + Safety Warning -->
+                    <Border Background="{DynamicResource SurfaceCardBrush}"
+                            BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="18,14">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <controls:FluentIcon Grid.Column="0" Kind="Headphones" IconSize="26" Margin="0,0,14,0" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock Text="{services:Tr '听力检测与黄金听感 · 纯音测听 Audiogram'}"
+                                               FontSize="16"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource PrimaryTextBrush}" />
+                                    <TextBlock Text="参照临床纯音测听流程，分耳播放 125–16000 Hz 校准正弦波，绘制听力图并生成安全非失真 EQ 补偿方案。"
+                                               FontSize="11.5"
+                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                                <Button Grid.Column="2"
+                                        Classes="toolbox-primary"
+                                        IsEnabled="{Binding CanApplyEqCompensation}"
+                                        Click="OnApplyEqClick">
+                                    <TextBlock Text="{services:Tr '一键应用黄金听感 EQ 补偿'}" FontSize="12" FontWeight="SemiBold" Foreground="White" />
+                                </Button>
+                            </Grid>
+
+                            <Border Background="{DynamicResource SubSurfaceBrush}"
+                                    BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="12,8">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Grid.Column="0"
+                                               Text="安全提示：请佩戴耳机并在安静环境中进行测试，内置 &lt;= 1% (-40 dBFS) 软限幅保护上限，绝不修改 Windows 系统主音量。"
+                                               FontSize="11.5"
+                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                               TextWrapping="Wrap"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding TestLevelPercentDisplay}"
+                                               FontSize="11.5"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentGlowBrush}"
+                                               Margin="12,0,0,0"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Split: Left Controls + Right Audiogram Chart & Golden Ear Score -->
+                    <Grid ColumnDefinitions="1.05*,14,1.15*">
+                        <!-- Left: Test Step Controls -->
+                        <Border Grid.Column="0"
+                                Background="{DynamicResource SurfaceCardBrush}"
+                                BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="12"
+                                Padding="16">
+                            <StackPanel Spacing="14">
+                                <!-- 1. Ear Channel -->
+                                <StackPanel Spacing="6">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="1. 选择测试声道" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding SelectedEarLabel}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AccentGlowBrush}" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,6,*,6,*">
+                                        <Button Grid.Column="0" Classes="glass-btn" HorizontalAlignment="Stretch" Click="OnSelectLeftEarClick">
+                                            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                                                <controls:FluentIcon Kind="Checkmark" IconSize="12" IsVisible="{Binding IsLeftEarSelected}" />
+                                                <TextBlock Text="左耳 (L)" FontSize="12" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Grid.Column="2" Classes="glass-btn" HorizontalAlignment="Stretch" Click="OnSelectRightEarClick">
+                                            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                                                <controls:FluentIcon Kind="Checkmark" IconSize="12" IsVisible="{Binding IsRightEarSelected}" />
+                                                <TextBlock Text="右耳 (R)" FontSize="12" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Grid.Column="4" Classes="glass-btn" HorizontalAlignment="Stretch" Click="OnSelectBothEarsClick">
+                                            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                                                <controls:FluentIcon Kind="Checkmark" IconSize="12" IsVisible="{Binding IsBothEarsSelected}" />
+                                                <TextBlock Text="双耳 (L+R)" FontSize="12" />
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- 2. Frequencies -->
+                                <StackPanel Spacing="6">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="2. 选择目标测试频点 (125 Hz – 16 kHz)" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding SelectedFrequencyLabel}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AccentGlowBrush}" />
+                                    </Grid>
+                                    <ItemsControl ItemsSource="{Binding FrequencyRecords}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <UniformGrid Rows="1" Columns="9" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:HearingFrequencyRecord">
+                                                <Button Classes="glass-btn" Margin="2,0" Padding="4,7" HorizontalAlignment="Stretch" Tag="{Binding}" Click="OnSelectFrequencyClick">
+                                                    <StackPanel Spacing="3" HorizontalAlignment="Center">
+                                                        <TextBlock Text="{Binding FrequencyLabel}" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center" />
+                                                        <Border Height="3" CornerRadius="2" Background="{DynamicResource AccentGlowBrush}" IsVisible="{Binding IsSelected}" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+
+                                <!-- 3. Level Slider + Step Buttons -->
+                                <StackPanel Spacing="6">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="3. 调节测试音听阈 (安全范围 -60 ~ -40 dB)" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding TestLevelDisplay}" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentGlowBrush}" />
+                                    </Grid>
+                                    <Slider Minimum="-60" Maximum="-40" TickFrequency="1" Value="{Binding TestLevelDb, Mode=TwoWay}" />
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="-60 dB (极灵敏)" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" />
+                                        <TextBlock Grid.Column="1" Text="-40 dB (1.00% 安全上限)" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" />
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- Action Buttons -->
+                                <WrapPanel Orientation="Horizontal">
+                                    <Button Classes="toolbox-primary" Margin="0,0,6,6" Click="OnToggleToneClick">
+                                        <TextBlock Text="{Binding ToneButtonText}" FontSize="12" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" />
+                                    </Button>
+                                    <Button Classes="glass-btn" Margin="0,0,6,6" Padding="10,7" Click="OnStepDown5Click">
+                                        <TextBlock Text="能听到 (-5 dB)" FontSize="12" />
+                                    </Button>
+                                    <Button Classes="glass-btn" Margin="0,0,6,6" Padding="10,7" Click="OnStepUp5Click">
+                                        <TextBlock Text="听不见 (+5 dB)" FontSize="12" />
+                                    </Button>
+                                    <Button Classes="glass-btn" Margin="0,0,6,6" Padding="10,7" Click="OnRecordThresholdClick">
+                                        <TextBlock Text="记录当前频点并下一频点" FontSize="12" />
+                                    </Button>
+                                    <Button Classes="glass-btn" Margin="0,0,0,6" Padding="10,7" Click="OnResetHearingTestClick">
+                                        <TextBlock Text="重置基线" FontSize="12" />
+                                    </Button>
+                                </WrapPanel>
+
+                                <TextBlock Text="{Binding HearingStatusMessage}"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource AccentGlowBrush}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Right: Pure-Tone Audiogram Chart + Golden Ear Score -->
+                        <Border Grid.Column="2"
+                                Background="{DynamicResource SurfaceCardBrush}"
+                                BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="12"
+                                Padding="16">
+                            <StackPanel Spacing="12">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel Grid.Column="0" Spacing="2">
+                                        <TextBlock Text="纯音听力图 (Audiogram)" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                        <TextBlock Text="× 左耳 (L) · ○ 右耳 (R) · 越靠上听力越敏锐" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                    </StackPanel>
+                                    <Border Grid.Column="1"
+                                            Background="{DynamicResource NavActiveBgBrush}"
+                                            BorderBrush="{DynamicResource NavActiveBorderBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="10"
+                                            Padding="14,6">
+                                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                            <TextBlock Text="黄金听感" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding HearingScoreText}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AccentGlowBrush}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <controls:AudiogramChartControl x:Name="AudiogramChart"
+                                                                Height="185"
+                                                                HorizontalAlignment="Stretch" />
+
+                                <TextBlock Text="{Binding HearingGradeText}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding HearingAgeNoteText}" FontSize="11.5" Foreground="{DynamicResource AccentGlowBrush}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding HearingSummaryText}" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding HearingEqPreviewText}"
+                                           FontSize="10.5"
+                                           FontFamily="Consolas, Segoe UI"
+                                           Foreground="{DynamicResource MutedTextBrush}"
+                                           IsVisible="{Binding CanApplyEqCompensation}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Threshold Summary Table -->
+                    <Border Background="{DynamicResource SurfaceCardBrush}"
+                            BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            ClipToBounds="True">
+                        <Grid RowDefinitions="32,*">
+                            <Border Grid.Row="0" Background="{DynamicResource SubSurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                                <Grid ColumnDefinitions="120,*,*,120" Margin="12,0">
+                                    <TextBlock Grid.Column="0" Text="频点 (Hz)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="左耳听阈 (L)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2" Text="右耳听阈 (R)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="3" Text="测试状态" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                            <ItemsControl Grid.Row="1" ItemsSource="{Binding FrequencyRecords}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:HearingFrequencyRecord">
+                                        <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1" Padding="12,6">
+                                            <Grid ColumnDefinitions="120,*,*,120">
+                                                <TextBlock Grid.Column="0" Text="{Binding FrequencyLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding LeftDisplay}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                                <TextBlock Grid.Column="2" Text="{Binding RightDisplay}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                                <TextBlock Grid.Column="3" Text="{Binding StatusDisplay}" FontSize="12" Foreground="{DynamicResource AccentGlowBrush}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

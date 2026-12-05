@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="using:FurinaPlayer.Avalonia.Controls"
+        xmlns:services="using:FurinaPlayer.Avalonia.Services"
         xmlns:views="using:FurinaPlayer.Avalonia.Views"
         xmlns:vm="using:FurinaPlayer.Avalonia.ViewModels"
         x:Class="FurinaPlayer.Avalonia.Views.MainWindow"
@@ -17,15 +18,23 @@
         Background="Transparent"
         WindowStartupLocation="CenterScreen">
 
-    <Panel Background="#0A0F1D">
-        <!-- Layer 1: Ambient Glowing Liquid Hydro Aura Spheres -->
-        <Canvas IsHitTestVisible="False">
+    <Panel Background="{DynamicResource AppRootBgBrush}">
+        <!-- Layer 0: Subtle Atmospheric Local Wallpaper Backdrop -->
+        <Image IsHitTestVisible="False"
+               IsVisible="{Binding HasBackgroundWallpaper}"
+               views:CoverLoader.Path="{Binding BackgroundWallpaperPath}"
+               views:CoverLoader.DecodeWidth="1920"
+               Stretch="UniformToFill"
+               Opacity="{Binding WallpaperOpacity}" />
+
+        <!-- Layer 1: Subtle Ambient Glowing Liquid Hydro Aura Spheres -->
+        <Canvas IsHitTestVisible="False" Opacity="0.45">
             <!-- Top Right Cyan Glow -->
             <Ellipse Width="650" Height="650" Canvas.Right="-150" Canvas.Top="-150">
                 <Ellipse.Fill>
                     <RadialGradientBrush Center="50%,50%" GradientOrigin="50%,50%" RadiusX="50%" RadiusY="50%">
-                        <GradientStop Color="#4500B4D8" Offset="0.0" />
-                        <GradientStop Color="#180077B6" Offset="0.5" />
+                        <GradientStop Color="#3000B4D8" Offset="0.0" />
+                        <GradientStop Color="#100077B6" Offset="0.5" />
                         <GradientStop Color="#00000000" Offset="1.0" />
                     </RadialGradientBrush>
                 </Ellipse.Fill>
@@ -35,8 +44,8 @@
             <Ellipse Width="550" Height="550" Canvas.Left="-100" Canvas.Bottom="-100">
                 <Ellipse.Fill>
                     <RadialGradientBrush Center="50%,50%" GradientOrigin="50%,50%" RadiusX="50%" RadiusY="50%">
-                        <GradientStop Color="#404F46E5" Offset="0.0" />
-                        <GradientStop Color="#121E1B4B" Offset="0.6" />
+                        <GradientStop Color="#284F46E5" Offset="0.0" />
+                        <GradientStop Color="#0A1E1B4B" Offset="0.6" />
                         <GradientStop Color="#00000000" Offset="1.0" />
                     </RadialGradientBrush>
                 </Ellipse.Fill>
@@ -47,32 +56,37 @@
         <ExperimentalAcrylicBorder IsHitTestVisible="False">
             <ExperimentalAcrylicBorder.Material>
                 <ExperimentalAcrylicMaterial
-                    TintColor="#090E17"
-                    TintOpacity="0.75"
-                    MaterialOpacity="0.70" />
+                    TintColor="{DynamicResource AcrylicTintColor}"
+                    TintOpacity="{DynamicResource AcrylicTintOpacity}"
+                    MaterialOpacity="{DynamicResource AcrylicMaterialOpacity}" />
             </ExperimentalAcrylicBorder.Material>
         </ExperimentalAcrylicBorder>
 
         <!-- Layer 3: Main Frameless Interface Structure -->
         <Grid RowDefinitions="38,*,86">
-            
+
             <!-- Row 0: Immersive Custom Titlebar -->
             <Grid Grid.Row="0"
                   x:Name="TitleBar"
-                  Background="#08FFFFFF"
+                  Background="{DynamicResource TitleBarBgBrush}"
                   PointerPressed="OnTitleBarPointerPressed"
                   ColumnDefinitions="Auto,*,Auto">
-                
+
                 <!-- Left: App Icon & Brand Title -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" Margin="14,0,0,0" VerticalAlignment="Center">
                     <controls:FluentIcon Kind="AppLogo" IconSize="20" VerticalAlignment="Center" />
                     <TextBlock Text="Furina Player"
                                FontWeight="Bold"
                                FontSize="13"
-                               Foreground="#F8FAFC"
+                               Foreground="{DynamicResource PrimaryTextBrush}"
                                VerticalAlignment="Center" />
-                    <Border Background="#2538BDF8" CornerRadius="4" Padding="6,1" Margin="4,0,0,0">
-                        <TextBlock Text="AVALONIA 11" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" />
+                    <Border Background="{DynamicResource NavActiveBgBrush}"
+                            BorderBrush="{DynamicResource NavActiveBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="6,1"
+                            Margin="4,0,0,0">
+                        <TextBlock Text="AVALONIA 11" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentGlowBrush}" />
                     </Border>
                 </StackPanel>
 
@@ -80,7 +94,8 @@
                 <TextBlock Grid.Column="1"
                            Text="{Binding PageTitle}"
                            FontSize="12"
-                           Foreground="#64748B"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource SecondaryTextBrush}"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center" />
 
@@ -119,81 +134,105 @@
             </Grid>
 
             <!-- Row 1: Workspace Grid (Sidebar Navigation + Dynamic Page View) -->
-            <Grid Grid.Row="1" ColumnDefinitions="210,*">
+            <Grid Grid.Row="1" ColumnDefinitions="216,*">
                 <!-- Sidebar Navigation Panel -->
                 <Border Grid.Column="0"
-                        Background="#10FFFFFF"
-                        BorderBrush="#20FFFFFF"
+                        Background="{DynamicResource SidebarBgBrush}"
+                        BorderBrush="{DynamicResource DividerBrush}"
                         BorderThickness="0,0,1,0"
-                        Padding="12,16">
-                    <StackPanel Spacing="6">
-                        <!-- Home / Library -->
-                        <Button x:Name="BtnNavHome" Classes="nav-active" Click="OnNavHomeClick">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <controls:FluentIcon Kind="Home" IconSize="20" />
-                                <TextBlock Text="音乐曲库" FontSize="13" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
+                        Padding="10,12">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel Spacing="4">
+                            <!-- 1. Home / Library -->
+                            <Button x:Name="BtnNavHome" Classes="nav-active" Click="OnNavHomeClick">
+                                <StackPanel Orientation="Horizontal" Spacing="11">
+                                    <controls:FluentIcon Kind="Home" IconSize="19" />
+                                    <TextBlock Text="{services:Tr '首页'}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Button>
 
-                        <!-- Now Playing -->
-                        <Button x:Name="BtnNavNowPlaying" Classes="nav-item" Click="OnNavNowPlayingClick">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <controls:FluentIcon Kind="NowPlaying" IconSize="20" />
-                                <TextBlock Text="正在播放" FontSize="13" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
+                            <!-- 2. Albums -->
+                            <Button x:Name="BtnNavAlbums" Classes="nav-item" Click="OnNavAlbumsClick">
+                                <StackPanel Orientation="Horizontal" Spacing="11">
+                                    <controls:FluentIcon Kind="Albums" IconSize="19" />
+                                    <TextBlock Text="{services:Tr '专辑'}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Button>
 
-                        <!-- DSP Effects & Equalizer -->
-                        <Button x:Name="BtnNavDsp" Classes="nav-item" Click="OnNavDspClick">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <controls:FluentIcon Kind="DspEffects" IconSize="20" />
-                                <TextBlock Text="效果器与 DSP" FontSize="13" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
+                            <!-- 3. All Songs -->
+                            <Button x:Name="BtnNavSongs" Classes="nav-item" Click="OnNavSongsClick">
+                                <StackPanel Orientation="Horizontal" Spacing="11">
+                                    <controls:FluentIcon Kind="Songs" IconSize="19" />
+                                    <TextBlock Text="{services:Tr '全部歌曲'}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Button>
 
-                        <!-- Audio Waveform Editor -->
-                        <Button x:Name="BtnNavEditor" Classes="nav-item" Click="OnNavEditorClick">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <controls:FluentIcon Kind="AudioEditor" IconSize="20" />
-                                <TextBlock Text="音频编辑器" FontSize="13" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
+                            <!-- 4. Favorites -->
+                            <Button x:Name="BtnNavFavorites" Classes="nav-item" Click="OnNavFavoritesClick">
+                                <StackPanel Orientation="Horizontal" Spacing="11">
+                                    <controls:FluentIcon Kind="Favorites" IconSize="19" />
+                                    <TextBlock Text="{services:Tr '我的收藏'}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Button>
 
-                        <!-- Settings -->
-                        <Button x:Name="BtnNavSettings" Classes="nav-item" Click="OnNavSettingsClick">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <controls:FluentIcon Kind="Settings" IconSize="20" />
-                                <TextBlock Text="设置与偏好" FontSize="13" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
+                            <!-- 5. Streaming -->
+                            <Button x:Name="BtnNavStreaming" Classes="nav-item" Click="OnNavStreamingClick">
+                                <StackPanel Orientation="Horizontal" Spacing="11">
+                                    <controls:FluentIcon Kind="Streaming" IconSize="19" />
+                                    <TextBlock Text="{services:Tr '流媒体音乐'}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Button>
+
+                            <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="6,4" />
+
+                            <!-- 6. Now Playing -->
+                            <Button x:Name="BtnNavNowPlaying" Classes="nav-item" Click="OnNavNowPlayingClick">
+                                <StackPanel Orientation="Horizontal" Spacing="11">
+                                    <controls:FluentIcon Kind="NowPlaying" IconSize="19" />
+                                    <TextBlock Text="{services:Tr '正在播放'}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Button>
+
+                            <!-- 7. Audio Waveform Editor -->
+                            <Button x:Name="BtnNavEditor" Classes="nav-item" Click="OnNavEditorClick">
+                                <StackPanel Orientation="Horizontal" Spacing="11">
+                                    <controls:FluentIcon Kind="AudioEditor" IconSize="19" />
+                                    <TextBlock Text="{services:Tr '音频编辑器'}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Button>
+
+                            <!-- 8. DSP Effects & Equalizer -->
+                            <Button x:Name="BtnNavDsp" Classes="nav-item" Click="OnNavDspClick">
+                                <StackPanel Orientation="Horizontal" Spacing="11">
+                                    <controls:FluentIcon Kind="DspEffects" IconSize="19" />
+                                    <TextBlock Text="{services:Tr '效果器与DSP设置'}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Button>
+
+                            <!-- 9. Toolbox (格式转换 / 工作台 / 听力检测与黄金听感) -->
+                            <Button x:Name="BtnNavConverter" Classes="nav-item" Click="OnNavConverterClick">
+                                <StackPanel Orientation="Horizontal" Spacing="11">
+                                    <controls:FluentIcon Kind="Converter" IconSize="19" />
+                                    <TextBlock Text="{services:Tr '工具箱'}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Button>
+
+                            <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="6,4" />
+
+                            <!-- 10. Settings -->
+                            <Button x:Name="BtnNavSettings" Classes="nav-item" Click="OnNavSettingsClick">
+                                <StackPanel Orientation="Horizontal" Spacing="11">
+                                    <controls:FluentIcon Kind="Settings" IconSize="19" />
+                                    <TextBlock Text="{services:Tr '设置'}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </ScrollViewer>
                 </Border>
 
-                <!-- Page Content Area -->
-                <Panel Grid.Column="1">
-                    <!-- Home Page -->
-                    <Panel IsVisible="{Binding IsHomeActive}">
-                        <views:HomePageView DataContext="{Binding HomeVm}" />
-                    </Panel>
-
-                    <!-- Now Playing Page -->
-                    <Panel IsVisible="{Binding IsNowPlayingActive}">
-                        <views:NowPlayingPageView DataContext="{Binding NowPlayingVm}" />
-                    </Panel>
-
-                    <!-- DSP Page -->
-                    <Panel IsVisible="{Binding IsDspActive}">
-                        <views:DspPageView DataContext="{Binding DspVm}" />
-                    </Panel>
-
-                    <!-- Editor Page -->
-                    <Panel IsVisible="{Binding IsAudioEditorActive}">
-                        <views:EditorPageView DataContext="{Binding EditorVm}" />
-                    </Panel>
-
-                    <!-- Settings Page -->
-                    <views:SettingsPageView IsVisible="{Binding IsSettingsActive}" />
-                </Panel>
+                <!-- Page Content Area (Lazy-loaded per active route) -->
+                <ContentControl Grid.Column="1" x:Name="PageHost" />
             </Grid>
 
             <!-- Row 2: Fixed Global MiniPlayer Transport Dock -->

@@ -10,9 +10,14 @@ public enum FluentIconKind
 {
     AppLogo,
     Home,
+    Albums,
+    Songs,
+    Favorites,
+    Streaming,
     NowPlaying,
     AudioEditor,
     DspEffects,
+    Converter,
     Settings,
     Play,
     Pause,
@@ -163,6 +168,59 @@ public class FluentIcon : Control
                     context.DrawGeometry(Solid(255, 255, 255, 240), null,
                         Geom($"M {12 * f} {2 * f} L {22 * f} {10.5 * f} L {19 * f} {13 * f} L {12 * f} {7 * f} L {5 * f} {13 * f} L {2 * f} {10.5 * f} Z"));
                     context.DrawRectangle(Solid(255, 255, 255, 240), null, new Rect(9.5 * f, 13 * f, 5 * f, 8 * f), 1.5 * f, 1.5 * f);
+                    break;
+
+                case FluentIconKind.Albums:
+                    // Vinyl disc peeking behind an Indigo/Violet album sleeve
+                    context.DrawEllipse(Grad(30, 41, 59, 15, 23, 42, 45), null, new Point(15.5 * f, 12 * f), 6.5 * f, 6.5 * f);
+                    context.DrawEllipse(null, new Pen(Solid(56, 189, 248, 160), 1.2 * f), new Point(15.5 * f, 12 * f), 4 * f, 4 * f);
+                    context.DrawEllipse(Solid(56, 189, 248, 230), null, new Point(15.5 * f, 12 * f), 1.8 * f, 1.8 * f);
+                    context.DrawRectangle(Grad(119, 82, 254, 79, 70, 229, 45), null, new Rect(2.5 * f, 4 * f, 13.5 * f, 16 * f), 2.5 * f, 2.5 * f);
+                    context.DrawRectangle(Solid(255, 255, 255, 55), null, new Rect(4 * f, 5.5 * f, 10.5 * f, 13 * f), 1.5 * f, 1.5 * f);
+                    context.DrawEllipse(Solid(255, 255, 255, 235), null, new Point(9.25 * f, 12 * f), 2.5 * f, 2.5 * f);
+                    break;
+
+                case FluentIconKind.Songs:
+                    // Cyan/Blue Fluent tile with double eighth note
+                    context.DrawRectangle(Grad(0, 145, 234, 6, 182, 212, 45), null, new Rect(2 * f, 2 * f, 20 * f, 20 * f), 4.5 * f, 4.5 * f);
+                    context.DrawGeometry(Solid(255, 255, 255, 245), null,
+                        Geom($"M {10 * f} {7 * f} L {17 * f} {5.5 * f} L {17 * f} {8 * f} L {10 * f} {9.5 * f} Z"));
+                    context.DrawRectangle(Solid(255, 255, 255, 245), null, new Rect(9.5 * f, 7.5 * f, 1.8 * f, 8.5 * f), 0.8 * f, 0.8 * f);
+                    context.DrawRectangle(Solid(255, 255, 255, 245), null, new Rect(15.2 * f, 6 * f, 1.8 * f, 8.5 * f), 0.8 * f, 0.8 * f);
+                    context.DrawEllipse(Solid(255, 255, 255, 250), null, new Point(8.5 * f, 16 * f), 2.5 * f, 2 * f);
+                    context.DrawEllipse(Solid(255, 255, 255, 250), null, new Point(14.5 * f, 14.5 * f), 2.5 * f, 2 * f);
+                    break;
+
+                case FluentIconKind.Favorites:
+                    // Rose/Crimson Fluent tile with crisp white heart
+                    context.DrawRectangle(Grad(244, 63, 94, 225, 29, 72, 45), null, new Rect(2 * f, 2 * f, 20 * f, 20 * f), 4.5 * f, 4.5 * f);
+                    context.DrawGeometry(Solid(255, 255, 255, 245), null,
+                        Geom($"M {12 * f} {17.5 * f} C {12 * f} {17.5 * f}, {6 * f} {13.6 * f}, {6 * f} {9.6 * f} C {6 * f} {7.5 * f}, {7.6 * f} {6.2 * f}, {9.4 * f} {6.2 * f} C {10.6 * f} {6.2 * f}, {11.5 * f} {6.9 * f}, {12 * f} {7.8 * f} C {12.5 * f} {6.9 * f}, {13.4 * f} {6.2 * f}, {14.6 * f} {6.2 * f} C {16.4 * f} {6.2 * f}, {18 * f} {7.5 * f}, {18 * f} {9.6 * f} C {18 * f} {13.6 * f}, {12 * f} {17.5 * f}, {12 * f} {17.5 * f} Z"));
+                    break;
+
+                case FluentIconKind.Streaming:
+                    // Sky/Indigo Fluent broadcast waves tile
+                    context.DrawRectangle(Grad(14, 165, 233, 99, 102, 241, 45), null, new Rect(2 * f, 2 * f, 20 * f, 20 * f), 4.5 * f, 4.5 * f);
+                    context.DrawEllipse(Solid(255, 255, 255, 250), null, new Point(12 * f, 12.5 * f), 2 * f, 2 * f);
+                    context.DrawGeometry(null, new Pen(Solid(255, 255, 255, 230), 1.8 * f),
+                        Geom($"M {8.2 * f} {9 * f} A {5 * f} {5 * f} 0 0 0 {8.2 * f} {16 * f}"));
+                    context.DrawGeometry(null, new Pen(Solid(255, 255, 255, 230), 1.8 * f),
+                        Geom($"M {15.8 * f} {9 * f} A {5 * f} {5 * f} 0 0 1 {15.8 * f} {16 * f}"));
+                    context.DrawGeometry(null, new Pen(Solid(255, 255, 255, 165), 1.8 * f),
+                        Geom($"M {5.8 * f} {6.5 * f} A {8.2 * f} {8.2 * f} 0 0 0 {5.8 * f} {18.5 * f}"));
+                    context.DrawGeometry(null, new Pen(Solid(255, 255, 255, 165), 1.8 * f),
+                        Geom($"M {18.2 * f} {6.5 * f} A {8.2 * f} {8.2 * f} 0 0 1 {18.2 * f} {18.5 * f}"));
+                    break;
+
+                case FluentIconKind.Converter:
+                    // Emerald/Teal Fluent bidirectional conversion tile
+                    context.DrawRectangle(Grad(16, 185, 129, 6, 182, 212, 45), null, new Rect(2 * f, 2 * f, 20 * f, 20 * f), 4.5 * f, 4.5 * f);
+                    context.DrawLine(new Pen(Solid(255, 255, 255, 245), 2 * f), new Point(6 * f, 9 * f), new Point(15.5 * f, 9 * f));
+                    context.DrawGeometry(Solid(255, 255, 255, 245), null,
+                        Geom($"M {14.5 * f} {6 * f} L {18.5 * f} {9 * f} L {14.5 * f} {12 * f} Z"));
+                    context.DrawLine(new Pen(Solid(255, 255, 255, 215), 2 * f), new Point(18 * f, 15 * f), new Point(8.5 * f, 15 * f));
+                    context.DrawGeometry(Solid(255, 255, 255, 215), null,
+                        Geom($"M {9.5 * f} {12 * f} L {5.5 * f} {15 * f} L {9.5 * f} {18 * f} Z"));
                     break;
 
                 case FluentIconKind.NowPlaying:

@@ -1,0 +1,767 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:FurinaPlayer.Avalonia.Controls"
+             xmlns:services="using:FurinaPlayer.Avalonia.Services"
+             xmlns:vm="using:FurinaPlayer.Avalonia.ViewModels"
+             xmlns:views="using:FurinaPlayer.Avalonia.Views"
+             x:Class="FurinaPlayer.Avalonia.Views.StreamingPageView"
+             x:DataType="vm:StreamingViewModel">
+
+    <UserControl.Styles>
+        <!-- Platform Sidebar Row Button -->
+        <Style Selector="Button.stream-platform-btn">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Padding" Value="8,7" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.stream-platform-btn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource NavHoverBgBrush}" />
+        </Style>
+        <Style Selector="Button.stream-platform-btn.selected">
+            <Setter Property="Background" Value="{DynamicResource NavActiveBgBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource NavActiveBorderBrush}" />
+        </Style>
+
+        <!-- Category Tab Button -->
+        <Style Selector="Button.stream-cat-tab">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0,0,0,2" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Padding" Value="6,6" />
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.stream-cat-tab:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+        </Style>
+        <Style Selector="Button.stream-cat-tab.active">
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentGlowBrush}" />
+        </Style>
+
+        <!-- Recent Search Item Button -->
+        <Style Selector="Button.stream-recent-btn">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.stream-recent-btn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource NavHoverBgBrush}" />
+        </Style>
+
+        <!-- Subtle Row Action Button -->
+        <Style Selector="Button.stream-row-action">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.stream-row-action:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource GlassBtnHoverBrush}" />
+        </Style>
+
+        <!-- Status Badge Pill -->
+        <Style Selector="Border.status-pill">
+            <Setter Property="Background" Value="#2064748B" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="Padding" Value="6,2" />
+        </Style>
+        <Style Selector="Border.status-pill.connected">
+            <Setter Property="Background" Value="#2610B981" />
+        </Style>
+        <Style Selector="TextBlock.status-pill-text">
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+        </Style>
+        <Style Selector="TextBlock.status-pill-text.connected">
+            <Setter Property="Foreground" Value="#10B981" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid ColumnDefinitions="236,*">
+
+        <!-- Left Column: Frosted Streaming Platforms Sidebar (matching WinUI 3 Image 1) -->
+        <Border Grid.Column="0"
+                Background="{DynamicResource SidebarBgBrush}"
+                BorderBrush="{DynamicResource DividerBrush}"
+                BorderThickness="0,0,1,0"
+                Padding="12,14">
+            <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+                <!-- Row 0: Platforms Header + Count Badge + Top Account Pill -->
+                <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*,Auto" Margin="2,0,0,10">
+                    <TextBlock Grid.Column="0"
+                               Text="{services:Tr '流媒体平台'}"
+                               FontSize="12.5"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource PrimaryTextBrush}"
+                               VerticalAlignment="Center" />
+                    <Border Grid.Column="1"
+                            Background="{DynamicResource DashboardPillIdleBgBrush}"
+                            CornerRadius="8"
+                            Padding="6,1"
+                            Margin="6,0,0,0"
+                            VerticalAlignment="Center">
+                        <TextBlock Text="{Binding PlatformCount}"
+                                   FontSize="10.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource SecondaryTextBrush}" />
+                    </Border>
+
+                    <Button Grid.Column="3"
+                            Classes="glass-btn"
+                            Padding="8,3"
+                            CornerRadius="12"
+                            Click="OnOpenAccountAuthClick"
+                            ToolTip.Tip="{services:Tr '流媒体账号认证与管理'}">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Border Width="16" Height="16" CornerRadius="8" ClipToBounds="True" Background="{DynamicResource NavActiveBgBrush}">
+                                <Panel>
+                                    <controls:FluentIcon Kind="Streaming" IconSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Image views:CoverLoader.Path="{Binding ActiveAccountAvatarUrl}"
+                                           views:CoverLoader.DecodeWidth="48"
+                                           Stretch="UniformToFill" />
+                                </Panel>
+                            </Border>
+                            <TextBlock Text="{Binding ActiveAccountDisplayName}"
+                                       FontSize="11"
+                                       MaxWidth="64"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <!-- Row 1: Active Account Summary Card -->
+                <Border Grid.Row="1"
+                        Background="{DynamicResource DashboardCardBgBrush}"
+                        BorderBrush="{DynamicResource DashboardCardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="10,8"
+                        Margin="0,0,0,10">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Grid.Column="0"
+                                Width="32" Height="32"
+                                CornerRadius="16"
+                                ClipToBounds="True"
+                                Margin="0,0,9,0"
+                                Background="{DynamicResource NavActiveBgBrush}">
+                            <Panel>
+                                <controls:FluentIcon Kind="Streaming" IconSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Image views:CoverLoader.Path="{Binding ActiveAccountAvatarUrl}"
+                                       views:CoverLoader.DecodeWidth="80"
+                                       Stretch="UniformToFill" />
+                            </Panel>
+                        </Border>
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                            <TextBlock Text="{Binding ActiveAccountDisplayName}"
+                                       FontSize="12.5"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource PrimaryTextBrush}"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding ActiveAccountSubtitle}"
+                                       FontSize="10"
+                                       Foreground="#10B981"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+
+                        <Button Grid.Column="2"
+                                Classes="stream-row-action"
+                                Click="OnOpenAccountAuthClick"
+                                ToolTip.Tip="{services:Tr '管理账号与 Cookie'}">
+                            <TextBlock Text="···"
+                                       FontSize="13"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource SecondaryTextBrush}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- Row 2: 9 Streaming Platforms List -->
+                <ScrollViewer Grid.Row="2"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Platforms}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:StreamingPlatformItem">
+                                <Button Classes="stream-platform-btn"
+                                        Classes.selected="{Binding IsSelected}"
+                                        Margin="0,0,0,3"
+                                        Tag="{Binding}"
+                                        Click="OnPlatformItemClick">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Border Grid.Column="0"
+                                                Width="24" Height="24"
+                                                CornerRadius="6"
+                                                Margin="0,0,8,0"
+                                                Background="{DynamicResource NavActiveBgBrush}"
+                                                VerticalAlignment="Center">
+                                            <controls:FluentIcon Kind="{Binding IconKind}"
+                                                                 IconSize="14"
+                                                                 HorizontalAlignment="Center"
+                                                                 VerticalAlignment="Center" />
+                                        </Border>
+
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                                            <TextBlock Text="{Binding Name}"
+                                                       FontSize="12.5"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource PrimaryTextBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Subtitle}"
+                                                       FontSize="10"
+                                                       Foreground="{DynamicResource MutedTextBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+
+                                        <Border Grid.Column="2"
+                                                Classes="status-pill"
+                                                Classes.connected="{Binding IsConnected}"
+                                                Margin="6,0,0,0"
+                                                VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding StatusBadgeText}"
+                                                       Classes="status-pill-text"
+                                                       Classes.connected="{Binding IsConnected}" />
+                                        </Border>
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- Row 3: Recent Searches -->
+                <StackPanel Grid.Row="3" Margin="0,10,0,0" Spacing="6">
+                    <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="2,0,2,4" />
+                    <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="2,0">
+                        <TextBlock Grid.Column="0"
+                                   Text="{services:Tr '最近搜索'}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   VerticalAlignment="Center" />
+                        <Border Grid.Column="1"
+                                Background="{DynamicResource DashboardPillIdleBgBrush}"
+                                CornerRadius="8"
+                                Padding="6,1"
+                                Margin="6,0,0,0"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="{Binding RecentSearchCount}"
+                                       FontSize="10"
+                                       Foreground="{DynamicResource SecondaryTextBrush}" />
+                        </Border>
+                        <Button Grid.Column="3"
+                                Classes="stream-recent-btn"
+                                Padding="6,2"
+                                Click="OnClearRecentClick">
+                            <TextBlock Text="{services:Tr '清空'}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource MutedTextBrush}" />
+                        </Button>
+                    </Grid>
+
+                    <ScrollViewer MaxHeight="168"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding RecentSearches}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Button Classes="stream-recent-btn"
+                                            Tag="{Binding}"
+                                            Click="OnRecentSearchClick">
+                                        <StackPanel Orientation="Horizontal" Spacing="7">
+                                            <controls:FluentIcon Kind="Search" IconSize="12" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding}"
+                                                       FontSize="12"
+                                                       Foreground="{DynamicResource PrimaryTextBrush}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Right Column: Transparent Frosted Stage + Secondary Views -->
+        <Panel Grid.Column="1">
+
+            <!-- MAIN VIEW: Search Bar + Category Tabs + Translucent Results Table -->
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,*"
+                  Margin="28,18,28,14"
+                  IsVisible="{Binding IsMainResultsVisible}">
+
+                <!-- Row 0: Title + Quick Action Pills -->
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+                    <TextBlock Grid.Column="0"
+                               Text="{services:Tr '流媒体音乐'}"
+                               FontSize="22"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource PrimaryTextBrush}"
+                               VerticalAlignment="Center" />
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Button Classes="glass-btn"
+                                Padding="11,5"
+                                CornerRadius="8"
+                                Click="OnLoadUserPlaylistsClick">
+                            <TextBlock Text="{services:Tr '我的歌单'}" FontSize="12" />
+                        </Button>
+                        <Button Classes="glass-btn"
+                                Padding="11,5"
+                                CornerRadius="8"
+                                Click="OnOpenPluginDirectUrlClick">
+                            <TextBlock Text="{services:Tr '网络直链'}" FontSize="12" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Row 1: Pill Search Bar with Circular Indigo Search Button -->
+                <Border Grid.Row="1"
+                        Background="{DynamicResource DashboardCardBgBrush}"
+                        BorderBrush="{DynamicResource DashboardCardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="22"
+                        Height="44"
+                        Padding="14,0,6,0"
+                        Margin="0,0,0,12">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <controls:FluentIcon Grid.Column="0"
+                                             Kind="Search"
+                                             IconSize="16"
+                                             Margin="0,0,8,0"
+                                             VerticalAlignment="Center" />
+
+                        <TextBox Grid.Column="1"
+                                 Watermark="{services:Tr '输入歌曲名、歌手、专辑、歌单或直链...'}"
+                                 Text="{Binding SearchQuery, Mode=TwoWay}"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 Foreground="{DynamicResource PrimaryTextBrush}"
+                                 VerticalAlignment="Center"
+                                 KeyDown="OnSearchBoxKeyDown" />
+
+                        <Button Grid.Column="2"
+                                Width="32"
+                                Height="32"
+                                CornerRadius="16"
+                                Padding="0"
+                                Background="#5B5CE6"
+                                BorderThickness="0"
+                                Cursor="Hand"
+                                VerticalAlignment="Center"
+                                Click="OnSearchClick"
+                                ToolTip.Tip="{services:Tr '搜索'}">
+                            <controls:FluentIcon Kind="Search" IconSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- Row 2: Category Tabs + Quality Selector -->
+                <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
+                        <Button Classes="stream-cat-tab"
+                                Classes.active="{Binding IsSongTypeSelected}"
+                                Click="OnSelectTypeSongClick">
+                            <TextBlock Text="{services:Tr '歌曲'}" />
+                        </Button>
+                        <Button Classes="stream-cat-tab"
+                                Classes.active="{Binding IsAlbumTypeSelected}"
+                                Click="OnSelectTypeAlbumClick">
+                            <TextBlock Text="{services:Tr '专辑'}" />
+                        </Button>
+                        <Button Classes="stream-cat-tab"
+                                Classes.active="{Binding IsArtistTypeSelected}"
+                                Click="OnSelectTypeArtistClick">
+                            <TextBlock Text="{services:Tr '艺人'}" />
+                        </Button>
+                        <Button Classes="stream-cat-tab"
+                                Classes.active="{Binding IsPlaylistTypeSelected}"
+                                Click="OnSelectTypePlaylistClick">
+                            <TextBlock Text="{services:Tr '歌单'}" />
+                        </Button>
+                    </StackPanel>
+
+                    <ComboBox Grid.Column="1"
+                              ItemsSource="{Binding QualityOptions}"
+                              SelectedItem="{Binding SelectedQuality, Mode=TwoWay}"
+                              MinWidth="118"
+                              Height="32"
+                              CornerRadius="8"
+                              Background="{DynamicResource DashboardCardBgBrush}"
+                              BorderBrush="{DynamicResource DashboardCardBorderBrush}"
+                              Foreground="{DynamicResource PrimaryTextBrush}"
+                              VerticalAlignment="Center" />
+                </Grid>
+
+                <!-- Row 3: Search Summary & Progress -->
+                <StackPanel Grid.Row="3" Spacing="6" Margin="0,0,0,8">
+                    <TextBlock Text="{Binding SearchSummaryText}"
+                               FontSize="12"
+                               Foreground="{DynamicResource SecondaryTextBrush}"
+                               TextTrimming="CharacterEllipsis" />
+                    <ProgressBar IsIndeterminate="True"
+                                 Height="3"
+                                 IsVisible="{Binding IsSearching}" />
+                </StackPanel>
+
+                <!-- Row 4: Clean Translucent Track Table (wallpaper shines through) -->
+                <Grid Grid.Row="4" RowDefinitions="32,*">
+                    <Grid Grid.Row="0" ColumnDefinitions="42,*,220,76,104" Margin="10,0">
+                        <TextBlock Grid.Column="0" Text="#" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{services:Tr '歌曲'}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Text="{services:Tr '来源 / 音质'}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="3" Text="{services:Tr '时长'}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,10,0" />
+                        <TextBlock Grid.Column="4" Text="{services:Tr '操作'}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                    </Grid>
+
+                    <ListBox Grid.Row="1"
+                             ItemsSource="{Binding ResultRows}"
+                             SelectedItem="{Binding SelectedResultRow, Mode=TwoWay}"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             DoubleTapped="OnResultDoubleTapped">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:StreamingResultRowItem">
+                                <Grid ColumnDefinitions="42,*,220,76,104" Height="50">
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding Index}"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource MutedTextBrush}"
+                                               VerticalAlignment="Center" />
+
+                                    <Grid Grid.Column="1" ColumnDefinitions="Auto,*" VerticalAlignment="Center">
+                                        <Border Grid.Column="0"
+                                                Width="38" Height="38"
+                                                CornerRadius="7"
+                                                ClipToBounds="True"
+                                                Margin="0,0,12,0"
+                                                Background="{DynamicResource NavActiveBgBrush}">
+                                            <Panel>
+                                                <controls:FluentIcon Kind="MusicHero" IconSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                <Image views:CoverLoader.Path="{Binding CoverUrl}"
+                                                       views:CoverLoader.DecodeWidth="80"
+                                                       Stretch="UniformToFill" />
+                                            </Panel>
+                                        </Border>
+
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
+                                            <TextBlock Text="{Binding Title}"
+                                                       FontSize="13.5"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource PrimaryTextBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding SubLine}"
+                                                       FontSize="11.5"
+                                                       Foreground="{DynamicResource MutedTextBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                                        <TextBlock Text="{Binding SourceName}"
+                                                   FontSize="12"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding QualityLine}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource MutedTextBrush}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+
+                                    <TextBlock Grid.Column="3"
+                                               Text="{Binding DurationText}"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,10,0" />
+
+                                    <StackPanel Grid.Column="4"
+                                                Orientation="Horizontal"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                Spacing="4">
+                                        <Button Classes="stream-row-action"
+                                                Tag="{Binding}"
+                                                Click="OnPlayResultClick"
+                                                ToolTip.Tip="{services:Tr '播放或展开详情'}">
+                                            <controls:FluentIcon Kind="Play" IconSize="14" />
+                                        </Button>
+                                        <Button Classes="stream-row-action"
+                                                Tag="{Binding}"
+                                                Click="OnEnqueueResultClick"
+                                                ToolTip.Tip="{services:Tr '加入播放队列'}">
+                                            <controls:FluentIcon Kind="FileAdd" IconSize="14" />
+                                        </Button>
+                                        <Button Classes="stream-row-action"
+                                                Tag="{Binding}"
+                                                IsVisible="{Binding IsCollection}"
+                                                Click="OnOpenDetailClick"
+                                                ToolTip.Tip="{services:Tr '查看详情'}">
+                                            <controls:FluentIcon Kind="RecentList" IconSize="14" />
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Grid>
+
+            <!-- SECONDARY VIEW 1: Collection Detail (Album / Artist / Playlist) -->
+            <Grid RowDefinitions="Auto,Auto,*"
+                  Margin="28,18,28,14"
+                  IsVisible="{Binding IsCollectionDetailVisible}">
+                <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,14">
+                    <Button Grid.Column="0" Classes="glass-btn" Padding="12,6" Click="OnCloseSecondaryClick">
+                        <TextBlock Text="{services:Tr '← 返回流媒体'}" FontSize="12.5" />
+                    </Button>
+                    <Button Grid.Column="2" Classes="glass-btn" Padding="14,6" Click="OnPlayAllDetailClick">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <controls:FluentIcon Kind="Play" IconSize="13" />
+                            <TextBlock Text="{services:Tr '全部播放'}" FontSize="12.5" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <Border Grid.Row="1"
+                        Background="{DynamicResource DashboardCardBgBrush}"
+                        BorderBrush="{DynamicResource DashboardCardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="14"
+                        Padding="18"
+                        Margin="0,0,0,14">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Border Grid.Column="0"
+                                Width="108" Height="108"
+                                CornerRadius="12"
+                                ClipToBounds="True"
+                                Margin="0,0,18,0"
+                                Background="{DynamicResource NavActiveBgBrush}">
+                            <Panel>
+                                <controls:FluentIcon Kind="Albums" IconSize="40" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Image views:CoverLoader.Path="{Binding DetailCoverUrl}"
+                                       views:CoverLoader.DecodeWidth="220"
+                                       Stretch="UniformToFill" />
+                            </Panel>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
+                            <Border Background="{DynamicResource NavActiveBgBrush}"
+                                    CornerRadius="6"
+                                    Padding="8,2"
+                                    HorizontalAlignment="Left">
+                                <TextBlock Text="{Binding DetailBadgeText}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentGlowBrush}" />
+                            </Border>
+                            <TextBlock Text="{Binding DetailTitle}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding DetailSubtitle}" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis" />
+                            <ProgressBar IsIndeterminate="True" Height="3" IsVisible="{Binding IsLoadingDetail}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <ListBox Grid.Row="2"
+                         ItemsSource="{Binding DetailTracks}"
+                         Background="Transparent"
+                         BorderThickness="0">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <VirtualizingStackPanel />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:StreamingResultRowItem">
+                            <Grid ColumnDefinitions="40,*,180,76,80" Height="48">
+                                <TextBlock Grid.Column="0" Text="{Binding Index}" FontSize="12" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
+                                    <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding SubLine}" FontSize="11.5" Foreground="{DynamicResource MutedTextBrush}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="2" Text="{Binding SourceName}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="3" Text="{Binding DurationText}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
+                                    <Button Classes="stream-row-action" Tag="{Binding}" Click="OnPlayResultClick">
+                                        <controls:FluentIcon Kind="Play" IconSize="14" />
+                                    </Button>
+                                    <Button Classes="stream-row-action" Tag="{Binding}" Click="OnEnqueueResultClick">
+                                        <controls:FluentIcon Kind="FileAdd" IconSize="14" />
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+
+            <!-- SECONDARY VIEW 2: Account Authentication & Credential Management -->
+            <ScrollViewer Margin="28,18,28,14" IsVisible="{Binding IsAccountAuthVisible}">
+                <StackPanel Spacing="16" MaxWidth="860">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Button Grid.Column="0" Classes="glass-btn" Padding="12,6" Click="OnCloseSecondaryClick">
+                            <TextBlock Text="{services:Tr '← 返回流媒体'}" FontSize="12.5" />
+                        </Button>
+                        <TextBlock Grid.Column="1"
+                                   Text="{services:Tr '流媒体账号认证与登录'}"
+                                   FontSize="20"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                   Margin="16,0,0,0"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+
+                    <!-- Platform Account Cards -->
+                    <Grid ColumnDefinitions="*,*,*">
+                        <Border Grid.Column="0" Margin="0,0,6,0" Background="{DynamicResource DashboardCardBgBrush}" BorderBrush="{DynamicResource DashboardCardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="14">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="{services:Tr '网易云音乐'}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                <TextBlock Text="{Binding NeteaseStatusText}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding NeteaseAccountDetail}" FontSize="11" Foreground="{DynamicResource AccentGlowBrush}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" Margin="6,0" Background="{DynamicResource DashboardCardBgBrush}" BorderBrush="{DynamicResource DashboardCardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="14">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="{services:Tr 'QQ 音乐'}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                <TextBlock Text="{Binding QQStatusText}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding QQAccountDetail}" FontSize="11" Foreground="{DynamicResource AccentGlowBrush}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Margin="6,0,0,0" Background="{DynamicResource DashboardCardBgBrush}" BorderBrush="{DynamicResource DashboardCardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="14">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Spotify" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                <TextBlock Text="{Binding SpotifyStatusText}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Cookie / Token Import Panel -->
+                    <Border Background="{DynamicResource DashboardCardBgBrush}"
+                            BorderBrush="{DynamicResource DashboardCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="18">
+                        <StackPanel Spacing="12">
+                            <Grid ColumnDefinitions="*,Auto,Auto">
+                                <TextBlock Grid.Column="0"
+                                           Text="{Binding SelectedPlatform, StringFormat={}{0} 凭据导入}"
+                                           FontSize="15"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource PrimaryTextBrush}"
+                                           VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Classes="glass-btn" Padding="12,5" Margin="0,0,8,0" Click="OnRefreshAccountClick">
+                                    <TextBlock Text="{services:Tr '刷新状态'}" FontSize="12" />
+                                </Button>
+                                <Button Grid.Column="2" Classes="glass-btn" Padding="12,5" Click="OnLogoutClick">
+                                    <TextBlock Text="{services:Tr '退出登录'}" FontSize="12" />
+                                </Button>
+                            </Grid>
+
+                            <TextBlock Text="{Binding ActivePlatformAccountHint}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource SecondaryTextBrush}"
+                                       TextWrapping="Wrap" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBox Grid.Column="0"
+                                         Watermark="{services:Tr '粘贴 Cookie 或 Access Token...'}"
+                                         Text="{Binding CookieInput, Mode=TwoWay}"
+                                         Height="38"
+                                         CornerRadius="8"
+                                         Margin="0,0,10,0" />
+                                <Button Grid.Column="1"
+                                        Classes="glass-btn"
+                                        Height="38"
+                                        Padding="16,0"
+                                        Click="OnVerifyCookieClick">
+                                    <TextBlock Text="{services:Tr '验证并导入 Cookie'}" />
+                                </Button>
+                            </Grid>
+
+                            <TextBlock Text="{Binding AuthStatusMessage}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource AccentGlowBrush}"
+                                       IsVisible="{Binding AuthStatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- SECONDARY VIEW 3: Plugin Sources & Direct Stream URL -->
+            <ScrollViewer Margin="28,18,28,14" IsVisible="{Binding IsPluginDirectUrlVisible}">
+                <StackPanel Spacing="16" MaxWidth="820">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Button Grid.Column="0" Classes="glass-btn" Padding="12,6" Click="OnCloseSecondaryClick">
+                            <TextBlock Text="{services:Tr '← 返回流媒体'}" FontSize="12.5" />
+                        </Button>
+                        <TextBlock Grid.Column="1"
+                                   Text="{services:Tr '插件音源与网络音频直链'}"
+                                   FontSize="20"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                   Margin="16,0,0,0"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Border Background="{DynamicResource DashboardCardBgBrush}"
+                            BorderBrush="{DynamicResource DashboardCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="18">
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="{services:Tr '输入或粘贴网络音频直链（HTTP / HTTPS / HLS / M3U8），直接通过 FurinaPlayer DSP 引擎串流播放：'}"
+                                       FontSize="13"
+                                       Foreground="{DynamicResource SecondaryTextBrush}"
+                                       TextWrapping="Wrap" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBox Grid.Column="0"
+                                         Watermark="https://example.com/audio.flac"
+                                         Text="{Binding DirectStreamUrl, Mode=TwoWay}"
+                                         Height="40"
+                                         CornerRadius="8"
+                                         Margin="0,0,10,0"
+                                         KeyDown="OnDirectUrlKeyDown" />
+                                <Button Grid.Column="1"
+                                        Classes="glass-btn"
+                                        Height="40"
+                                        Padding="16,0"
+                                        Click="OnPlayDirectUrlClick">
+                                    <TextBlock Text="{services:Tr '立即播放直链'}" />
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Panel>
+    </Grid>
+</UserControl>
