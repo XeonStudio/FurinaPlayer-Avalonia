@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 
 namespace FurinaPlayer.Audio.Dsp;
 
@@ -43,16 +44,19 @@ public sealed class DspRackOrder
 	};
 
 	private readonly List<DspRackModuleId> _order = new();
-	private readonly Dictionary<DspRackModuleId, bool> _bypassed = new();
+	private readonly bool[] _bypassedFlags = new bool[16];
+	private volatile DspRackModuleId[] _orderSnapshot = Array.Empty<DspRackModuleId>();
 	private readonly object _lock = new();
 
-	public IReadOnlyList<DspRackModuleId> Order
-	{
-		get
-		{
-			lock (_lock) return _order.ToList();
-		}
-	}
+	/// <summary>
+	/// Lock-free immutable snapshot of the current rack order.
+	/// </summary>
+	public IReadOnlyList<DspRackModuleId> Order => _orderSnapshot;
+
+	/// <summary>
+	/// Returns the lock-free array snapshot for zero-allocation audio thread iteration.
+	/// </summary>
+	public DspRackModuleId[] GetOrderSnapshot() => _orderSnapshot;
 
 	public DspRackOrder()
 	{
@@ -65,9 +69,10 @@ public sealed class DspRackOrder
 		{
 			_order.Clear();
 			_order.AddRange(DefaultOrder);
-			foreach (var mod in DefaultOrder)
+			_orderSnapshot = _order.ToArray();
+			for (int i = 0; i < _bypassedFlags.Length; i++)
 			{
-				_bypassed[mod] = false;
+				Volatile.Write(ref _bypassedFlags[i], false);
 			}
 		}
 	}
@@ -88,23 +93,23 @@ public sealed class DspRackOrder
 			}
 			_order.Clear();
 			_order.AddRange(list);
+			_orderSnapshot = _order.ToArray();
 		}
 	}
 
 	public void SetBypassed(DspRackModuleId module, bool bypassed)
 	{
-		lock (_lock)
+		int idx = (int)module;
+		if ((uint)idx < (uint)_bypassedFlags.Length)
 		{
-			_bypassed[module] = bypassed;
+			Volatile.Write(ref _bypassedFlags[idx], bypassed);
 		}
 	}
 
 	public bool IsBypassed(DspRackModuleId module)
 	{
-		lock (_lock)
-		{
-			return _bypassed.TryGetValue(module, out bool b) && b;
-		}
+		int idx = (int)module;
+		return (uint)idx < (uint)_bypassedFlags.Length && Volatile.Read(ref _bypassedFlags[idx]);
 	}
 
 	public static string GetModuleName(DspRackModuleId module) => module switch

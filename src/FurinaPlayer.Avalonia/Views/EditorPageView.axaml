@@ -258,9 +258,9 @@
         </Border>
 
         <!-- 2. Main 2-Column Workbench -->
-        <Grid Grid.Row="2" ColumnDefinitions="228,*">
+        <Grid Grid.Row="2" ColumnDefinitions="210,*">
 
-            <!-- Left 228px Frosted EDITOR WORKBENCH Sidebar -->
+            <!-- Left 210px Frosted EDITOR WORKBENCH Sidebar -->
             <Border Grid.Column="0"
                     Background="{DynamicResource SurfaceCardBrush}"
                     BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
@@ -298,13 +298,10 @@
                                 Classes.active="{Binding IsWaveformTab}"
                                 Tag="waveform"
                                 Click="OnCategoryClick">
-                            <Grid ColumnDefinitions="Auto,*">
-                                <controls:FluentIcon Grid.Column="0" Kind="AudioEditor" IconSize="15" VerticalAlignment="Top" Margin="0,2,10,0" />
-                                <StackPanel Grid.Column="1" Spacing="2">
-                                    <TextBlock Text="{services:Tr '波形编辑与响度'}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
-                                    <TextBlock Text="{services:Tr '波形选区 · 淡入淡出与标准化'}" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{services:Tr '波形编辑与响度'}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                <TextBlock Text="{services:Tr '波形选区 · 淡入淡出与标准化'}" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
                         </Button>
 
                         <!-- Group 2: 监测与分析 -->
@@ -317,13 +314,10 @@
                                 Classes.active="{Binding IsInsightTab}"
                                 Tag="insight"
                                 Click="OnCategoryClick">
-                            <Grid ColumnDefinitions="Auto,*">
-                                <controls:FluentIcon Grid.Column="0" Kind="ModeAudition" IconSize="15" VerticalAlignment="Top" Margin="0,2,10,0" />
-                                <StackPanel Grid.Column="1" Spacing="2">
-                                    <TextBlock Text="{services:Tr 'Insight Pro 监测分析'}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
-                                    <TextBlock Text="{services:Tr '响度 / 电平 / 声场 / 频谱 / 谱图'}" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{services:Tr 'Insight Pro 监测分析'}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                <TextBlock Text="{services:Tr '响度 / 电平 / 声场 / 频谱 / 谱图'}" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
                         </Button>
 
                         <!-- Group 3: 调音与处理 -->
@@ -336,25 +330,19 @@
                                 Classes.active="{Binding IsEqTab}"
                                 Tag="eq"
                                 Click="OnCategoryClick">
-                            <Grid ColumnDefinitions="Auto,*">
-                                <controls:FluentIcon Grid.Column="0" Kind="Eq" IconSize="15" VerticalAlignment="Top" Margin="0,2,10,0" />
-                                <StackPanel Grid.Column="1" Spacing="2">
-                                    <TextBlock Text="{services:Tr '参数均衡 &amp; Mix Assistant'}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" TextWrapping="Wrap" />
-                                    <TextBlock Text="{services:Tr '10段参数EQ · 智能混音 · AutoEq'}" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{services:Tr '参数均衡 &amp; Mix Assistant'}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" TextWrapping="Wrap" />
+                                <TextBlock Text="{services:Tr '10段参数EQ · 智能混音 · AutoEq'}" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
                         </Button>
                         <Button Classes="workbench-nav-btn"
                                 Classes.active="{Binding IsEffectsTab}"
                                 Tag="effects"
                                 Click="OnCategoryClick">
-                            <Grid ColumnDefinitions="Auto,*">
-                                <controls:FluentIcon Grid.Column="0" Kind="Spatial" IconSize="15" VerticalAlignment="Top" Margin="0,2,10,0" />
-                                <StackPanel Grid.Column="1" Spacing="2">
-                                    <TextBlock Text="{services:Tr '空间与变速'}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
-                                    <TextBlock Text="{services:Tr '空间声场工作台与高保真变速变调'}" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{services:Tr '空间与变速'}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                <TextBlock Text="{services:Tr '空间声场工作台与高保真变速变调'}" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
                         </Button>
 
                         <!-- Group 4: 效果插件 -->
@@ -367,13 +355,10 @@
                                 Classes.active="{Binding IsVstTab}"
                                 Tag="vst"
                                 Click="OnCategoryClick">
-                            <Grid ColumnDefinitions="Auto,*">
-                                <controls:FluentIcon Grid.Column="0" Kind="VstPlugin" IconSize="15" VerticalAlignment="Top" Margin="0,2,10,0" />
-                                <StackPanel Grid.Column="1" Spacing="2">
-                                    <TextBlock Text="{services:Tr 'VST3 效果架'}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
-                                    <TextBlock Text="{services:Tr 'Audition 式插件链'}" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{services:Tr 'VST3 效果架'}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                <TextBlock Text="{services:Tr 'Audition 式插件链'}" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
                         </Button>
 
                         <!-- Export progress & live status pill -->
@@ -719,15 +704,12 @@
                                                             Click="OnOpenVst3EditorClick"
                                                             Tag="{Binding}"
                                                             Height="28"
-                                                            Padding="9,2"
+                                                            Padding="12,2"
                                                             VerticalAlignment="Center">
-                                                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                                                            <controls:FluentIcon Kind="VstPlugin" IconSize="14" />
-                                                            <TextBlock Text="{services:Tr '界面'}"
-                                                                       FontSize="11"
-                                                                       FontWeight="Medium"
-                                                                       VerticalAlignment="Center" />
-                                                        </StackPanel>
+                                                        <TextBlock Text="{services:Tr '界面'}"
+                                                                   FontSize="11"
+                                                                   FontWeight="Medium"
+                                                                   VerticalAlignment="Center" />
                                                     </Button>
                                                 </StackPanel>
                                             </Grid>

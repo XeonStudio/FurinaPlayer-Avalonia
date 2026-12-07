@@ -45,9 +45,8 @@
                     BorderThickness="1"
                     CornerRadius="14"
                     Padding="16">
-                <Grid ColumnDefinitions="Auto,*,Auto">
-                    <controls:FluentIcon Grid.Column="0" Kind="AppLogo" IconSize="48" Margin="0,0,18,0" VerticalAlignment="Center" />
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4" Margin="0,0,12,0">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="4" Margin="0,0,12,0">
                         <TextBlock Text="FurinaPlayer Avalonia"
                                    FontSize="19"
                                    FontWeight="Bold"
@@ -66,7 +65,7 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <Border Grid.Column="2"
+                    <Border Grid.Column="1"
                             Background="{DynamicResource NavActiveBgBrush}"
                             BorderBrush="{DynamicResource NavActiveBorderBrush}"
                             BorderThickness="1"
@@ -89,19 +88,8 @@
                     Padding="20">
                 <StackPanel Spacing="16">
                     <!-- Language Row -->
-                    <Grid ColumnDefinitions="Auto,*,Auto">
-                        <Border Grid.Column="0"
-                                Margin="0,0,14,0"
-                                Width="40" Height="40"
-                                CornerRadius="10"
-                                Background="{DynamicResource NavActiveBgBrush}"
-                                BorderBrush="{DynamicResource NavActiveBorderBrush}"
-                                BorderThickness="1"
-                                VerticalAlignment="Center">
-                            <controls:FluentIcon Kind="Font" IconSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-
-                        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center" Margin="0,0,16,0">
                             <TextBlock Text="{services:Tr '界面语言'}"
                                        FontWeight="SemiBold"
                                        FontSize="15"
@@ -112,7 +100,7 @@
                                        TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <ComboBox Grid.Column="2"
+                        <ComboBox Grid.Column="1"
                                   Width="200"
                                   Height="36"
                                   VerticalAlignment="Center"
@@ -134,19 +122,8 @@
                     <Border Height="1" Background="{DynamicResource SurfaceCardBorderBrush}" Opacity="0.65" />
 
                     <!-- Appearance & Material Header -->
-                    <Grid ColumnDefinitions="Auto,*,Auto">
-                        <Border Grid.Column="0"
-                                Margin="0,0,14,0"
-                                Width="40" Height="40"
-                                CornerRadius="10"
-                                Background="{DynamicResource NavActiveBgBrush}"
-                                BorderBrush="{DynamicResource NavActiveBorderBrush}"
-                                BorderThickness="1"
-                                VerticalAlignment="Center">
-                            <controls:FluentIcon Kind="Wallpaper" IconSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-
-                        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center" Margin="0,0,14,0">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center" Margin="0,0,14,0">
                             <TextBlock Text="{services:Tr '外观与主题'}"
                                        FontWeight="SemiBold"
                                        FontSize="15"
@@ -156,7 +133,7 @@
                                        Foreground="{DynamicResource SecondaryTextBrush}" />
                         </StackPanel>
 
-                        <Border Grid.Column="2"
+                        <Border Grid.Column="1"
                                 Background="{DynamicResource SubSurfaceBrush}"
                                 BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
                                 BorderThickness="1"
@@ -244,19 +221,8 @@
                     CornerRadius="14"
                     Padding="20">
                 <StackPanel Spacing="14">
-                    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-                        <Border Grid.Column="0"
-                                Margin="0,0,14,0"
-                                Width="40" Height="40"
-                                CornerRadius="10"
-                                Background="{DynamicResource NavActiveBgBrush}"
-                                BorderBrush="{DynamicResource NavActiveBorderBrush}"
-                                BorderThickness="1"
-                                VerticalAlignment="Center">
-                            <controls:FluentIcon Kind="DeviceAudio" IconSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-
-                        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center" Margin="0,0,12,0">
                             <TextBlock Text="{services:Tr '音频输出'}"
                                        FontWeight="SemiBold"
                                        FontSize="15"
@@ -268,7 +234,7 @@
                                        TextTrimming="CharacterEllipsis" />
                         </StackPanel>
 
-                        <Button Grid.Column="2"
+                        <Button Grid.Column="1"
                                 Classes="glass-btn"
                                 Margin="0,0,8,0"
                                 VerticalAlignment="Center"
@@ -279,7 +245,7 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Grid.Column="3"
+                        <Button Grid.Column="2"
                                 Classes="glass-btn"
                                 VerticalAlignment="Center"
                                 Click="OnApplyAudioOutputClick">
@@ -401,19 +367,8 @@
                     CornerRadius="14"
                     Padding="20">
                 <StackPanel Spacing="14">
-                    <Grid ColumnDefinitions="Auto,*,Auto">
-                        <Border Grid.Column="0"
-                                Margin="0,0,14,0"
-                                Width="40" Height="40"
-                                CornerRadius="10"
-                                Background="{DynamicResource NavActiveBgBrush}"
-                                BorderBrush="{DynamicResource NavActiveBorderBrush}"
-                                BorderThickness="1"
-                                VerticalAlignment="Center">
-                            <controls:FluentIcon Kind="Favorites" IconSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-
-                        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center" Margin="0,0,12,0">
                             <TextBlock Text="{services:Tr '桌面宠物（看板娘）'}"
                                        FontWeight="SemiBold"
                                        FontSize="15"
@@ -424,7 +379,7 @@
                                        TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <Border Grid.Column="2"
+                        <Border Grid.Column="1"
                                 Background="{DynamicResource SubSurfaceBrush}"
                                 BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
                                 BorderThickness="1"
@@ -561,19 +516,8 @@
                     CornerRadius="14"
                     Padding="20">
                 <StackPanel Spacing="14">
-                    <Grid ColumnDefinitions="Auto,*,Auto">
-                        <Border Grid.Column="0"
-                                Margin="0,0,14,0"
-                                Width="40" Height="40"
-                                CornerRadius="10"
-                                Background="{DynamicResource NavActiveBgBrush}"
-                                BorderBrush="{DynamicResource NavActiveBorderBrush}"
-                                BorderThickness="1"
-                                VerticalAlignment="Center">
-                            <controls:FluentIcon Kind="DiagnosticLog" IconSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-
-                        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center" Margin="0,0,12,0">
                             <TextBlock Text="{services:Tr '检查与修复'}"
                                        FontWeight="SemiBold"
                                        FontSize="15"
@@ -584,7 +528,7 @@
                                        TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                             <Button Classes="glass-btn"
                                     IsEnabled="{Binding CanStartCheck}"
                                     Click="OnStartCheckRepairClick">

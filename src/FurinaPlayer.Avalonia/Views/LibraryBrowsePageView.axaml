@@ -59,8 +59,7 @@
                         <Button Classes="browse-tab"
                                 Classes.active="{Binding IsAlbumsMode}"
                                 Click="OnSelectAlbumsClick">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <controls:FluentIcon Kind="AlbumGrid" IconSize="15" />
+                            <StackPanel Orientation="Horizontal" Spacing="7">
                                 <TextBlock Text="{services:Tr '专辑'}" FontSize="12" VerticalAlignment="Center" />
                                 <Border Background="{DynamicResource SubSurfaceBrush}"
                                         CornerRadius="6"
@@ -76,8 +75,7 @@
                         <Button Classes="browse-tab"
                                 Classes.active="{Binding IsSongsMode}"
                                 Click="OnSelectSongsClick">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <controls:FluentIcon Kind="MusicHero" IconSize="15" />
+                            <StackPanel Orientation="Horizontal" Spacing="7">
                                 <TextBlock Text="{services:Tr '全部歌曲'}" FontSize="12" VerticalAlignment="Center" />
                                 <Border Background="{DynamicResource SubSurfaceBrush}"
                                         CornerRadius="6"
@@ -93,8 +91,7 @@
                         <Button Classes="browse-tab"
                                 Classes.active="{Binding IsFavoritesMode}"
                                 Click="OnSelectFavoritesClick">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <controls:FluentIcon Kind="Favorites" IconSize="15" />
+                            <StackPanel Orientation="Horizontal" Spacing="7">
                                 <TextBlock Text="{services:Tr '我的收藏'}" FontSize="12" VerticalAlignment="Center" />
                                 <Border Background="{DynamicResource SubSurfaceBrush}"
                                         CornerRadius="6"

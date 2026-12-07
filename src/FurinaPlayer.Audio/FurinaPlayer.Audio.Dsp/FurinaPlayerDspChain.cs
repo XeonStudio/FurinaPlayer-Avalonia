@@ -166,8 +166,8 @@ public sealed class FurinaPlayerDspChain
 	{
 		if (count <= 0 || channels <= 0) return;
 
-		var modules = RackOrder.Order;
-		for (int i = 0; i < modules.Count; i++)
+		var modules = RackOrder.GetOrderSnapshot();
+		for (int i = 0; i < modules.Length; i++)
 		{
 			var mod = modules[i];
 			if (RackOrder.IsBypassed(mod)) continue;

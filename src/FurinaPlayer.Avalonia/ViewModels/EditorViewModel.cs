@@ -2316,18 +2316,6 @@ public sealed class EditorViewModel : ViewModelBase, IDisposable
 
     private void OnVst3ItemChanged(EditorVst3Item changedItem)
     {
-        // Keep a single enabled slot active at a time so Vst3NativeHost matches WinUI 3 single-slot rack semantics.
-        if (changedItem.Enabled)
-        {
-            foreach (EditorVst3Item other in Vst3Plugins)
-            {
-                if (!ReferenceEquals(other, changedItem) && (other.Enabled || other.Bypass))
-                {
-                    other.SetStateSilently(enabled: false, bypass: false);
-                }
-            }
-        }
-
         SyncVst3ToPreviewAndEngine(persistSettings: true);
     }
 
@@ -2375,10 +2363,13 @@ public sealed class EditorViewModel : ViewModelBase, IDisposable
         }
 
         OnPropertyChanged(nameof(ActiveVst3Count));
-        EditorVst3Item? active = Vst3Plugins.FirstOrDefault(v => v.IsActive);
-        Vst3StatusText = active != null
-            ? $"效果组已更新：启用 {active.Name}（预览与主播放引擎同步生效）"
-            : "效果组已更新：当前未启用 VST3 插件（直通）";
+        var activeItems = Vst3Plugins.Where(v => v.IsActive).ToList();
+        Vst3StatusText = activeItems.Count switch
+        {
+            > 1 => $"效果组已更新：串联 {activeItems.Count} 个 VST3 插件 ({string.Join(" → ", activeItems.Select(v => v.Name))})",
+            1 => $"效果组已更新：启用 {activeItems[0].Name}（预览与主播放引擎同步生效）",
+            _ => "效果组已更新：当前未启用 VST3 插件（直通）"
+        };
     }
 
     private void SyncVst3ToPreview()

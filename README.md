@@ -1,106 +1,60 @@
-# Furina Player · Avalonia 11 Architecture Edition
+# Furina Player (Avalonia 11)
 
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64%20|%20Avalonia%2011.1-blue.svg)](https://github.com/XeonStudio/FurinaPlayer-Avalonia)
 [![Framework](https://img.shields.io/badge/.NET-8.0-purple.svg)](https://dotnet.microsoft.com/)
-[![Rendering](https://img.shields.io/badge/Render-SkiaSharp%20Direct%20GPU-00B4D8.svg)](https://github.com/mono/SkiaSharp)
-[![DSP Engine](https://img.shields.io/badge/DSP-ECHO%2040--Pass%20Studio%20Pipeline-success.svg)](https://github.com/XeonStudio/FurinaPlayer-Avalonia)
+[![Rendering](https://img.shields.io/badge/Render-SkiaSharp%20GPU-00B4D8.svg)](https://github.com/mono/SkiaSharp)
 [![License](https://img.shields.io/badge/license-MIT-lightgrey.svg)](LICENSE)
 
-Furina Player（芙宁娜音乐播放器）新一代 **Avalonia 11 原生架构重构版**。彻底剥离旧版 Chromium / WebView2 运行时，以 **C# .NET 8 + Avalonia 11 + SkiaSharp GPU 直接渲染** 为核心底座，无缝融合顶级音频播放器 **ECHO** 的 40-Pass 录音室级 DSP 信号链与全套测量监控仪。
+Furina Player 的 Avalonia 11 原生桌面重构版。项目基于 .NET 8、Avalonia 11 与 SkiaSharp 构建，去除了旧版 WinUI 3 与 WebView2 运行时依赖，整合了多阶段浮点 DSP 音频管线、原生 VST3 插件宿主、母带分析仪、音频编辑器与曲库工具箱。
 
----
+## 架构概览
 
-## ⚡ 核心架构跃迁与性能突破
+| 对比项 | 旧版 (WinUI 3 + WebView2) | 当前版 (Avalonia 11 + SkiaSharp) |
+| :--- | :--- | :--- |
+| 私有内存占用 | 400 MB - 800 MB | 约 70.75 MB（空闲基线） |
+| 冷启动耗时 | 约 2.2 秒 | 400 毫秒以内 |
+| 示波器与频谱渲染 | 跨进程 JSON IPC | 无锁环形缓冲区 + Skia 直接绘制 |
+| 音频线程缓冲策略 | 频繁托管堆分配 | 预分配双缓冲与无锁快照 |
 
-| 关键性能指标 | 旧版 (WinUI 3 + WebView2) | 新版 (Avalonia 11 + Skia) | 提升幅度 |
-| :--- | :--- | :--- | :--- |
-| **私有内存占用 (Private Bytes)** | `400 MB ~ 800 MB` | **`70.75 MB`** | **骤降 ~85%** |
-| **冷启动耗时 (Cold Boot)** | `~2.2 秒` | **`< 400 毫秒`** | **加速 5.5 倍** |
-| **高刷示波器渲染** | 跨进程 JSON IPC (20ms) | **无锁环形缓冲区 GPU 直绘 (<0.15ms)** | **高帧率零拷贝** |
-| **内存堆分配 (Per Frame)** | 每秒数万个托管对象 | **0 Bytes (堆外环形内存复用)** | **消除 GC 停顿** |
+## 正在播放视图
 
----
+支持在右上角切换三种播放界面布局：
 
-## ✨ 三大可切换正在播放视图
+1. 经典液态玻璃歌词页：包含动态渐变背景、双语 LRC 逐行滚动与底部播放控制条。
+2. Audition DAW 监测页：包含双轨波形时间轴、黑胶旋转唱盘以及响度计量（ITU-R BS.1770-4 LUFS / LRA）、相位相关仪与极坐标声场矢量图。
+3. PowerPoint 演示主题页：以 16:9 幻灯片版式展示大字歌词，配合底部页码与字数统计栏。
 
-通过右上角模式选择器实现 1 键无感热切换：
+## DSP 管线与 VST3 机架
 
-### 1. 经典液态玻璃歌词页 (Classic Liquid Glass)
-- **液态玻璃磨砂质感**：动态渐变背光与透明压克力层次；
-- **动态逐词滚动歌词**：双语 LRC 对齐，当前行加粗高亮与平滑跟随；
-- **发烧级底部走带控制器**：播放模式切换、进度微调拖拽、1.0x~2.0x 倍速快速切换、EQ 直达按钮。
+所有界面参数均实时同步至 `FurinaPlayer.Audio` 底层信号链：
 
-### 2. Audition DAW 专业工作站监测页 (Adobe Audition Style)
-- **Au 菜单栏与多轨时间轴**：双轨波形包络实时展开，时间码微秒级刷新；
-- **黑胶唱盘旋转与音频信源面板**：展示解码格式、采样率、Harman 校准激活状态与群延迟；
-- **iZotope Insight 2 Pro 全景母带分析仪阵列**：
-  - **ITU-R BS.1770-4 响度计量**：INTEGRATED、SHORT-TERM、MOMENTARY LUFS 与 LRA；
-  - **相位相关仪 (Phase Correlation Radar)**：同心圆 dB 刻度标尺与动态中心荧光相位点；
-  - **极坐标声场像 (Polar Sound Field Vectorscope)**：Mid/Side 声像宽度分布与 Lissajous 测向。
+- 参数均衡器（10 段，31Hz 至 16kHz）：采用逐采样平滑插值处理，支持 Preamp 衰减与一键复位。
+- OPRA 耳机声学校准库：内置 714 个厂商、6230 个型号与 12594 条独立校准曲线，可与风格 EQ 串联使用。
+- 多相升频采样（SRC）与 SDM 1-bit 调制：支持多级级联升频（最高 8x / 384kHz）、Dither 噪声整形与 5 阶 SDM / DoP 输出。
+- 动态控制与空间效果：包含 Headroom 余量、动态压缩器、三段多段压缩、去齿音、Bauer 耳机交叉馈送、声场扩展、Neoverb 空间混响、声道矩阵以及真峰值安全限幅器。
+- 原生 VST3 多插件机架：基于 .NET 8 COM 互操作直接加载 64 位 `.vst3` 插件，支持同时启用多个插件串联处理、在机架内调整处理顺序，并在切换不同插件原生界面时保持音频不断流。
 
-### 3. PowerPoint 演示主题页 (Office PowerPoint Style)
-- **演示文档版式**：顶部备忘录横幅、16:9 幻灯片大字歌词排版；
-- **PPT 橙色走带控制器**：专属高对比度圆形按键与进度指示；
-- **底部状态栏**：幻灯片页码计算、无拼写错误指示、歌词字数实时统计与视图模式控制。
+## 音频编辑器与工具箱
 
----
+- 波形编辑器：提供双声道波形示波、峰值与响度表、A-B 区间循环锁定以及裁剪/淡入淡出/标准化导出。
+- 格式转换与工作台：支持常见加密音频容器解密转码（`.ncm` / `.mgg` / `.mflac` / `.kgm` / `.vpr` / `.kwm`）、批量标签清洗以及文件名与标签互转。
+- 听力检测与黄金听感：提供 125Hz 至 16kHz 九频点分耳纯音测听与听力图绘制，并生成对应的 10 段 EQ 补偿曲线。
 
-## 🎛️ ECHO 40-Pass Hi-Res DSP 闭环工作台
+## 构建与测试
 
-本项目彻底杜绝“假按钮”，所有参数均双向实时绑定至底层 C# 核心处理管线：
+环境要求：Windows 10/11 x64 与 .NET 8.0 SDK。
 
-1. **10 段高精度参数均衡器 (EchoEqProcessor)**：
-   - 覆盖 31Hz ~ 16kHz 发烧频点，逐采样平滑插值消除 Zipper Noise 拉链杂音；
-   - 支持一键快速复位（Flat Reset）与 Preamp 前级防削波衰减。
-2. **OPRA 独立耳机声学校准库 (OpraDatabaseService)**：
-   - 内置 Sennheiser HD 600、HD 650、HD 800S、Sony WH-1000XM4/XM5、Apple AirPods Max、HiFiMAN Sundara、Moondrop Blessing 2 等经典旗舰预设；
-   - 独立于风格 EQ 串联运行，直接应用 Harman Target 校准曲线补偿。
-3. **多相 Kaiser Sinc FIR 升频 (EchoPcmResampler)**：
-   - 31-Tap Kaiser 半带滤波核，支持 88.2kHz / 96kHz / 176.4kHz / 192kHz / 352.8kHz / 384kHz 升频；
-   - 跨曲目历史延迟线保留，杜绝切歌爆音。
-4. **动态范围压缩器 (EchoCompressorProcessor)**：
-   - 阈值 -40dB ~ 0dB、压缩比 1.0:1 ~ 16.0:1，消除大动态破音与毛刺。
-5. **Bauer 耳机互馈 (Crossfeed & Stereo Widener)**：
-   - 模拟立体声音箱在开阔声学环境中的头影效应（HRTF），消除耳机头中效应与听觉疲劳；
-   - Mid/Side 算法支持 0.0x（纯单声道）至 2.0x（超宽立体声）声场调节。
-6. **全链路安全防护 (Safety Limiter & Headroom)**：
-   - 输出端固定锚定真峰值限幅器与 ITU-R BS.1770-4 EBU R128 扫描。
-
----
-
-## ✂️ 实时音频示波器与 A-B 片段微调编辑器
-
-- **Skia 硬件加速示波器 (LiveWaveformScope)**：以 256 采样帧窗口实时绘制双声道波形曲线；
-- **峰值与响度电平表**：实时反馈 L/R 峰值 dB 与 RMS 响度；
-- **A-B 片段循环锁定**：一键将 Marker A / Marker B 定在当前播放时刻，高精度区间循环；
-- **音频片段极速导出**：一键无损导出选定循环片段至音乐库。
-
----
-
-## 🛠️ 构建与运行
-
-### 环境要求
-- Windows 10/11 x64
-- [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) 或更高版本
-
-### 编译解决方案
 ```powershell
-dotnet build FurinaPlayer.Avalonia.slnx -c Release
-```
+# 编译解决方案
+dotnet build FurinaPlayer.Avalonia.sln -c Release
 
-### 运行单元测试套件
-```powershell
-dotnet run --project src/FurinaPlayerDspTests/FurinaPlayerDspTests.csproj -c Release
-```
+# 运行 DSP 与核心单元测试（257 项）
+.\src\FurinaPlayerDspTests\bin\Release\net8.0-windows10.0.22621.0\FurinaPlayerDspTests.exe
 
-### 启动播放器
-```powershell
+# 启动主程序
 dotnet run --project src/FurinaPlayer.Avalonia/FurinaPlayer.Avalonia.csproj -c Release
 ```
 
----
+## 许可证
 
-## 📄 许可证
-
-本项目基于 [MIT License](LICENSE) 授权开源。
-All UI icons adhere strictly to Microsoft Fluent Design vector geometric styling.
+本项目采用 [MIT License](LICENSE) 开源。

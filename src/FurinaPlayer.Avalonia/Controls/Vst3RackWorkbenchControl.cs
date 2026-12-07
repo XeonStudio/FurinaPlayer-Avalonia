@@ -983,30 +983,61 @@ public sealed class Vst3RackWorkbenchControl : UserControl
         ApplyChainNodeStyle(_node2Box, _node2Icon, _node2Title, _node2Sub, _subSurfaceBg, _subSurfaceBorder, _accentSoftText, _primaryText, _mutedText);
         ApplyChainNodeStyle(_node5Box, _node5Icon, _node5Title, _node5Sub, _subSurfaceBg, _subSurfaceBorder, _accentSoftText, _primaryText, _mutedText);
 
-        Vst3PluginItemViewModel? activePlugin = _vm?.Vst3Plugins.FirstOrDefault(p => p.IsActive)
-            ?? _vm?.Vst3Plugins.FirstOrDefault(p => p.Enabled);
+        var enabledPlugins = _vm?.Vst3Plugins.Where(p => p.Enabled).ToList()
+            ?? new System.Collections.Generic.List<Vst3PluginItemViewModel>();
+        var activePlugins = enabledPlugins.Where(p => !p.Bypass).ToList();
+        int bypassedCount = enabledPlugins.Count - activePlugins.Count;
 
         string? editorPath = _vm?.ActiveVst3EditorPluginPath;
         bool hasEditorOpen = !string.IsNullOrEmpty(editorPath);
 
-        if (activePlugin != null)
+        if (activePlugins.Count > 1)
         {
-            if (activePlugin.Bypass)
+            ApplyChainNodeStyle(_node3Box, _node3Icon, _node3Title, _node3Sub, _successSoftBg, _successSoftBorder, _successSoftText, _primaryText, _successSoftText);
+            _node3Sub.Text = $"串联 {activePlugins.Count} 个插件 ({Loc.T("实时处理")})";
+
+            _activePluginNameText.Text = string.Join(" → ", activePlugins.Select(p => p.Name));
+            _activeStatePill.Background = _successSoftBg;
+            _activeStatePill.BorderBrush = _successSoftBorder;
+            _activeStatePillText.Foreground = _successSoftText;
+            _activeStatePillText.Text = $"{Loc.T("实时运行中")} ({activePlugins.Count})";
+            _heroBypassText.Text = Loc.T("全部旁通");
+
+            string selectedName = _vm?.SelectedVst3Plugin?.Name ?? activePlugins[0].Name;
+            _activeMetaText.Text = $"已串联 {activePlugins.Count} 个插件（已旁通 {bypassedCount} 个）   |   当前选中：{selectedName}   |   {Loc.T("采样率与声道：")}{sr} Hz / Stereo";
+            _activePathText.Text = $"处理链顺序：{string.Join(" → ", activePlugins.Select(p => p.Name))}";
+            _btnHeroBypass.IsEnabled = true;
+            _btnHeroUnloadAll.IsEnabled = true;
+        }
+        else if (enabledPlugins.Count > 0)
+        {
+            Vst3PluginItemViewModel displayPlugin = activePlugins.FirstOrDefault() ?? enabledPlugins[0];
+            bool allBypassed = activePlugins.Count == 0;
+
+            if (allBypassed)
             {
                 ApplyChainNodeStyle(_node3Box, _node3Icon, _node3Title, _node3Sub, _warnSoftBg, _warnSoftBorder, _warnSoftText, _primaryText, _warnSoftText);
-                _node3Sub.Text = $"{activePlugin.Name} ({Loc.T("已旁通")})";
+                _node3Sub.Text = enabledPlugins.Count > 1
+                    ? $"已旁通 {enabledPlugins.Count} 个插件"
+                    : $"{displayPlugin.Name} ({Loc.T("已旁通")})";
 
+                _activePluginNameText.Text = enabledPlugins.Count > 1
+                    ? string.Join(" → ", enabledPlugins.Select(p => p.Name))
+                    : displayPlugin.Name;
                 _activeStatePill.Background = _warnSoftBg;
                 _activeStatePill.BorderBrush = _warnSoftBorder;
                 _activeStatePillText.Foreground = _warnSoftText;
-                _activeStatePillText.Text = Loc.T("已旁通 (Bypass)");
+                _activeStatePillText.Text = enabledPlugins.Count > 1
+                    ? $"{Loc.T("已旁通 (Bypass)")} ({enabledPlugins.Count})"
+                    : Loc.T("已旁通 (Bypass)");
                 _heroBypassText.Text = Loc.T("恢复插件处理");
             }
             else
             {
                 ApplyChainNodeStyle(_node3Box, _node3Icon, _node3Title, _node3Sub, _successSoftBg, _successSoftBorder, _successSoftText, _primaryText, _successSoftText);
-                _node3Sub.Text = $"{activePlugin.Name} ({Loc.T("实时处理")})";
+                _node3Sub.Text = $"{displayPlugin.Name} ({Loc.T("实时处理")})";
 
+                _activePluginNameText.Text = displayPlugin.Name;
                 _activeStatePill.Background = _successSoftBg;
                 _activeStatePill.BorderBrush = _successSoftBorder;
                 _activeStatePillText.Foreground = _successSoftText;
@@ -1014,12 +1045,11 @@ public sealed class Vst3RackWorkbenchControl : UserControl
                 _heroBypassText.Text = Loc.T("旁通当前插件");
             }
 
-            _activePluginNameText.Text = activePlugin.Name;
-            string vendor = string.IsNullOrWhiteSpace(activePlugin.Vendor) ? "--" : activePlugin.Vendor;
-            string version = string.IsNullOrWhiteSpace(activePlugin.Version) ? "--" : activePlugin.Version;
-            string hostState = activePlugin.Bypass ? Loc.T("已旁通") : Loc.T("实时运行中");
+            string vendor = string.IsNullOrWhiteSpace(displayPlugin.Vendor) ? "--" : displayPlugin.Vendor;
+            string version = string.IsNullOrWhiteSpace(displayPlugin.Version) ? "--" : displayPlugin.Version;
+            string hostState = allBypassed ? Loc.T("已旁通") : Loc.T("实时运行中");
             _activeMetaText.Text = $"{Loc.T("厂商 (Vendor)：")}{vendor}   |   {Loc.T("版本 (Version)：")}{version}   |   {Loc.T("宿主状态 (Host)：")}{hostState}   |   {Loc.T("采样率与声道：")}{sr} Hz / Stereo";
-            _activePathText.Text = $"{Loc.T("插件路径：")}{activePlugin.Path}";
+            _activePathText.Text = $"{Loc.T("插件路径：")}{displayPlugin.Path}";
             _btnHeroBypass.IsEnabled = true;
             _btnHeroUnloadAll.IsEnabled = true;
         }
@@ -1034,10 +1064,10 @@ public sealed class Vst3RackWorkbenchControl : UserControl
             _activeStatePillText.Foreground = _secondaryText;
             _activeStatePillText.Text = Loc.T("待命 (直通)");
             _activeMetaText.Text = $"{Loc.T("厂商 (Vendor)：")}--   |   {Loc.T("版本 (Version)：")}--   |   {Loc.T("宿主状态 (Host)：")}{Loc.T("待命 (直通)")}   |   {Loc.T("采样率与声道：")}{sr} Hz / Stereo";
-            _activePathText.Text = Loc.T("插件路径：可在下方机架列表中启用任意 VST3 插件，或直接点击 [界面] 一键挂载并打开原生窗口。");
+            _activePathText.Text = Loc.T("插件路径：可在下方机架列表中启用任意多个 VST3 插件串联处理，或直接点击 [界面] 一键挂载并打开原生窗口。");
             _heroBypassText.Text = Loc.T("旁通当前插件");
             _btnHeroBypass.IsEnabled = false;
-            _btnHeroUnloadAll.IsEnabled = _vm != null && _vm.Vst3Plugins.Any(p => p.Enabled);
+            _btnHeroUnloadAll.IsEnabled = false;
         }
 
         if (hasEditorOpen)
@@ -1416,6 +1446,48 @@ public sealed class Vst3RackWorkbenchControl : UserControl
             guiText.Foreground = Brushes.White;
             btnGui.Click += (_, _) => _vm?.OpenVst3EditorForPlugin(item);
 
+            var btnMoveUp = new Button
+            {
+                Background = _neutralBtnBg,
+                BorderBrush = _neutralBtnBorder,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(7),
+                Padding = new Thickness(7, 5),
+                IsEnabled = slotNum > 1,
+                Cursor = new Cursor(StandardCursorType.Hand),
+                Content = new TextBlock
+                {
+                    Text = "↑",
+                    FontSize = 11.5,
+                    FontWeight = FontWeight.SemiBold,
+                    Foreground = _secondaryText
+                }
+            };
+            ToolTip.SetTip(btnMoveUp, Loc.T("上移处理顺序"));
+            btnMoveUp.Click += (_, _) => _vm?.MoveVst3Plugin(item, -1);
+
+            var btnMoveDown = new Button
+            {
+                Background = _neutralBtnBg,
+                BorderBrush = _neutralBtnBorder,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(7),
+                Padding = new Thickness(7, 5),
+                IsEnabled = slotNum < totalCount,
+                Cursor = new Cursor(StandardCursorType.Hand),
+                Content = new TextBlock
+                {
+                    Text = "↓",
+                    FontSize = 11.5,
+                    FontWeight = FontWeight.SemiBold,
+                    Foreground = _secondaryText
+                }
+            };
+            ToolTip.SetTip(btnMoveDown, Loc.T("下移处理顺序"));
+            btnMoveDown.Click += (_, _) => _vm?.MoveVst3Plugin(item, 1);
+
+            actions.Children.Add(btnMoveUp);
+            actions.Children.Add(btnMoveDown);
             actions.Children.Add(btnEnable);
             actions.Children.Add(btnBypass);
             actions.Children.Add(btnGui);

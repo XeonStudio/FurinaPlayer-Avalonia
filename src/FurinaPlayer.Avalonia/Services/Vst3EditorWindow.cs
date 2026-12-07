@@ -182,7 +182,7 @@ public sealed class Vst3EditorWindow : IDisposable
             {
                 if (!wasLoadedForTarget)
                 {
-                    try { Vst3NativeHost.Instance.Unload(); } catch { }
+                    try { Vst3NativeHost.Instance.UnloadSingleIfNotInChain(pluginPath); } catch { }
                 }
                 error = Loc.T("创建宿主窗口失败");
                 return null;
@@ -193,7 +193,7 @@ public sealed class Vst3EditorWindow : IDisposable
                 DestroyWindow(hwnd);
                 if (!wasLoadedForTarget)
                 {
-                    try { Vst3NativeHost.Instance.Unload(); } catch { }
+                    try { Vst3NativeHost.Instance.UnloadSingleIfNotInChain(pluginPath); } catch { }
                 }
                 return null;
             }

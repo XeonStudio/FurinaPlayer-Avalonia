@@ -3,6 +3,7 @@
 [Oo]bj/
 [Ll]og/
 [Tt]est[Rr]esults/
+output/
 
 ## Visual Studio & JetBrains Rider
 .vs/

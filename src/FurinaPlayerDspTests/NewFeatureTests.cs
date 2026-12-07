@@ -39,6 +39,7 @@ public static class NewFeatureTests
 		TestArtistDrillDownAndPaginationParsing();
 		TestPlaylistDrillDownAndUserPlaylistsParsing();
 		TestEchoSdmV5ModulatorUpgrade();
+		TestPhase1AudioAndCoreHardening();
 
 		Console.WriteLine("=================================================");
 		Console.WriteLine("  All New Feature Tests Passed Successfully!     ");
@@ -3074,6 +3075,138 @@ public static class NewFeatureTests
 			throw new Exception($"Expected Heavy FIR tier stage taps > Standard ({stagesHeavy[1]} vs {stagesStd[1]})");
 		double ratio = mod.EstimateRealtimeRatio();
 		if (ratio <= 0.0 || ratio > 1.2) throw new Exception($"Invalid realtime admission estimate {ratio}");
+	}
+
+	private static void TestPhase1AudioAndCoreHardening()
+	{
+		Console.WriteLine("--- Testing Phase 1 Audio Lock-Free & Core Concurrency Hardening ---");
+
+		// 1. DspRackOrder lock-free snapshot & atomic bypass
+		var rack = new DspRackOrder();
+		var snap1 = rack.GetOrderSnapshot();
+		if (snap1.Length != DspRackOrder.DefaultOrder.Length)
+			throw new Exception($"Expected {DspRackOrder.DefaultOrder.Length} modules in rack snapshot");
+
+		rack.SetBypassed(DspRackModuleId.Equalizer, true);
+		if (!rack.IsBypassed(DspRackModuleId.Equalizer))
+			throw new Exception("Expected Equalizer bypass flag to be true");
+
+		var tasks = new System.Threading.Tasks.Task[4];
+		for (int t = 0; t < tasks.Length; t++)
+		{
+			int tid = t;
+			tasks[t] = System.Threading.Tasks.Task.Run(() =>
+			{
+				for (int iter = 0; iter < 500; iter++)
+				{
+					if (tid % 2 == 0)
+					{
+						rack.SetBypassed(DspRackModuleId.Compressor, (iter & 1) == 0);
+						var cur = rack.GetOrderSnapshot();
+						if (cur.Length == 0) throw new Exception("Snapshot unexpectedly empty");
+					}
+					else
+					{
+						_ = rack.IsBypassed(DspRackModuleId.Compressor);
+						_ = rack.Order;
+					}
+				}
+			});
+		}
+		System.Threading.Tasks.Task.WaitAll(tasks);
+
+		// 2. InsightProAnalyzer deferred FFT in GetSnapshot()
+		var analyzer = new InsightProAnalyzer();
+		float[] sine = new float[8192 * 2];
+		for (int i = 0; i < 8192; i++)
+		{
+			float s = 0.5f * MathF.Sin(2f * MathF.PI * 1000f * i / 48000f);
+			sine[i * 2] = s;
+			sine[i * 2 + 1] = s;
+		}
+		analyzer.PushSamples(sine, 2, 48000);
+		var snap = analyzer.GetSnapshot();
+		bool hasSpectrumEnergy = false;
+		for (int b = 0; b < snap.SpectrumDb.Length; b++)
+		{
+			if (snap.SpectrumDb[b] > -60f) { hasSpectrumEnergy = true; break; }
+		}
+		if (!hasSpectrumEnergy)
+			throw new Exception("Expected InsightProAnalyzer.GetSnapshot() to compute spectrum FFT on demand");
+
+		// 3. StreamingService.ResolvePlayUrlAsync does not leak NetEase URL for non-NetEase platforms
+		var streaming = new FurinaPlayer.Core.Services.StreamingService();
+		string qqResolved = streaming.ResolvePlayUrlAsync(123456, "QQ 音乐").GetAwaiter().GetResult();
+		if (!string.IsNullOrEmpty(qqResolved))
+			throw new Exception($"Expected empty resolved URL for unsupported direct QQ resolution, got '{qqResolved}'");
+
+		// 4. LibraryService concurrent gated reads
+		string tempDb = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"furina_test_{Guid.NewGuid():N}.db");
+		try
+		{
+			using var lib = new FurinaPlayer.Core.Services.LibraryService(tempDb);
+			lib.InitializeAsync().GetAwaiter().GetResult();
+			var dbTasks = new System.Threading.Tasks.Task[6];
+			for (int t = 0; t < dbTasks.Length; t++)
+			{
+				dbTasks[t] = System.Threading.Tasks.Task.Run(async () =>
+				{
+					_ = await lib.CountAsync();
+					_ = await lib.GetAllTracksAsync();
+					_ = await lib.GetPlaylistsAsync();
+				});
+			}
+			System.Threading.Tasks.Task.WaitAll(dbTasks);
+		}
+		finally
+		{
+			try { if (System.IO.File.Exists(tempDb)) System.IO.File.Delete(tempDb); } catch { }
+		}
+		Console.WriteLine("[PASS] Phase 1 audio lock-free & Core concurrency hardening checks passed");
+
+		// 5. Multi-VST3 simultaneous processing in Vst3NativeHost
+		var pluginA = new Vst3PluginState
+		{
+			Name = "SimPluginA",
+			Path = "",
+			Enabled = true,
+			Bypass = false,
+			Drive = 0.65,
+			Tone = 0.5,
+			Mix = 1.0
+		};
+		var pluginB = new Vst3PluginState
+		{
+			Name = "SimPluginB",
+			Path = "",
+			Enabled = true,
+			Bypass = false,
+			Drive = 0.85,
+			Tone = 0.7,
+			Mix = 0.8
+		};
+		float[] singleOut = new float[512];
+		float[] multiOut = new float[512];
+		for (int i = 0; i < 256; i++)
+		{
+			float s = 0.35f * MathF.Sin(2f * MathF.PI * 440f * i / 48000f);
+			singleOut[i * 2] = s;
+			singleOut[i * 2 + 1] = s;
+			multiOut[i * 2] = s;
+			multiOut[i * 2 + 1] = s;
+		}
+		bool singleOk = FurinaPlayer.Audio.Vst3.Vst3NativeHost.Instance.ProcessPlugins(singleOut, 2, 48000, new[] { pluginA });
+		bool multiOk = FurinaPlayer.Audio.Vst3.Vst3NativeHost.Instance.ProcessPlugins(multiOut, 2, 48000, new[] { pluginA, pluginB });
+		if (!singleOk || !multiOk)
+			throw new Exception("Expected Vst3NativeHost.ProcessPlugins to process single and multi-plugin chains");
+		double diffSum = 0.0;
+		for (int i = 0; i < singleOut.Length; i++)
+		{
+			diffSum += Math.Abs(multiOut[i] - singleOut[i]);
+		}
+		if (diffSum < 0.01)
+			throw new Exception($"Expected multi-VST3 chain output to differ from single-plugin output (diffSum={diffSum:F6})");
+		Console.WriteLine($"[PASS] Multi-VST3 simultaneous chain processed 2 active plugins cumulatively (diffSum={diffSum:F3})");
 	}
 
 	private sealed class SineSampleProvider : NAudio.Wave.ISampleProvider

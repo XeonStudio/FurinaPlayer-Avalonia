@@ -876,9 +876,9 @@ public class StreamingService
 		{
 			try
 			{
-				string url = $"http://music.163.com/api/song/enhance/player/url?ids=[{songId}]&br=320000";
+				string url = $"https://music.163.com/api/song/enhance/player/url?ids=[{songId}]&br=320000";
 				using var req = new HttpRequestMessage(HttpMethod.Get, url);
-				req.Headers.Referrer = new Uri("http://music.163.com/");
+				req.Headers.Referrer = new Uri("https://music.163.com/");
 				if (CurrentNeteaseAccount.IsLoggedIn && !string.IsNullOrEmpty(CurrentNeteaseAccount.Cookie))
 				{
 					req.Headers.Add("Cookie", CurrentNeteaseAccount.Cookie);
@@ -904,10 +904,13 @@ public class StreamingService
 					}
 				}
 			}
-			catch { }
-			return $"http://music.163.com/song/media/outer/url?id={songId}.mp3";
+			catch (Exception ex)
+			{
+				System.Diagnostics.Debug.WriteLine($"ResolvePlayUrlAsync (Netease) failed for {songId}: {ex.Message}");
+			}
+			return $"https://music.163.com/song/media/outer/url?id={songId}.mp3";
 		}
-		return $"http://music.163.com/song/media/outer/url?id={songId}.mp3";
+		return string.Empty;
 	}
 
 	/// <summary>
@@ -2588,7 +2591,9 @@ public class StreamingService
 
 							if (songId <= 0) songId = Math.Abs(songmid.GetHashCode());
 
-							string streamUrl = $"http://music.163.com/song/media/outer/url?id={songId}.mp3";
+							string streamUrl = !string.IsNullOrWhiteSpace(songmid)
+								? $"https://y.qq.com/n/ryqq/songDetail/{songmid}"
+								: string.Empty;
 
 							results.Add(new StreamingTrackInfo
 							{
@@ -2612,9 +2617,9 @@ public class StreamingService
 
 		try
 		{
-			string url = "http://music.163.com/api/cloudsearch/pc";
+			string url = "https://music.163.com/api/cloudsearch/pc";
 			using var req = new HttpRequestMessage(HttpMethod.Post, url);
-			req.Headers.Referrer = new Uri("http://music.163.com/");
+			req.Headers.Referrer = new Uri("https://music.163.com/");
 
 			var postData = new Dictionary<string, string>
 			{

@@ -154,8 +154,9 @@ public sealed class InsightProAnalyzer
     private float _stereoCorrelation = 1.0f;
     private float _phaseDifferenceDeg;
     private float _stereoBalance;
-    private float[] _vectorL = Array.Empty<float>();
-    private float[] _vectorR = Array.Empty<float>();
+    private readonly float[] _vectorL = new float[MaxVectorPoints];
+    private readonly float[] _vectorR = new float[MaxVectorPoints];
+    private int _vectorLength;
 
     // FFT & Spectrum
     private readonly float[] _monoRing = new float[FftSize];
@@ -288,7 +289,7 @@ public sealed class InsightProAnalyzer
 
         lock (_sync)
         {
-            PushSamplesLocked(interleaved, frames, channels, sampleRate, computeFftNow: true, historyStepSec: 0.2);
+            PushSamplesLocked(interleaved, frames, channels, sampleRate, computeFftNow: false, historyStepSec: 0.2);
         }
     }
 
@@ -361,6 +362,13 @@ public sealed class InsightProAnalyzer
     {
         lock (_sync)
         {
+            int fftStepFrames = Math.Max(512, _sampleRate / 25);
+            if (_monoRingCount >= 256 && (_framesSinceLastFft >= fftStepFrames || _spectrogramCount == 0))
+            {
+                double dt = _framesSinceLastFft > 0 ? (double)_framesSinceLastFft / Math.Max(8000, _sampleRate) : 0.04;
+                _framesSinceLastFft = 0;
+                ComputeSpectrumAndSpectrogramLocked(dt);
+            }
             return BuildSnapshotLocked();
         }
     }
@@ -424,8 +432,7 @@ public sealed class InsightProAnalyzer
             _stereoCorrelation = 1.0f;
             _phaseDifferenceDeg = 0.0f;
             _stereoBalance = 0.0f;
-            _vectorL = Array.Empty<float>();
-            _vectorR = Array.Empty<float>();
+            _vectorLength = 0;
 
             Array.Fill(_spectrumDb, FloorDb);
             Array.Fill(_spectrumPeakHoldDb, FloorDb);
@@ -468,8 +475,6 @@ public sealed class InsightProAnalyzer
 
         int vectorStep = Math.Max(1, frames / MaxVectorPoints);
         int vectorCount = Math.Min(MaxVectorPoints, (frames + vectorStep - 1) / vectorStep);
-        float[] vecL = new float[vectorCount];
-        float[] vecR = new float[vectorCount];
         int vecIdx = 0;
 
         for (int i = 0; i < frames; i++)
@@ -502,8 +507,8 @@ public sealed class InsightProAnalyzer
             // Sample down into vectorscope points
             if (i % vectorStep == 0 && vecIdx < vectorCount)
             {
-                vecL[vecIdx] = l;
-                vecR[vecIdx] = r;
+                _vectorL[vecIdx] = l;
+                _vectorR[vecIdx] = r;
                 vecIdx++;
             }
 
@@ -590,16 +595,7 @@ public sealed class InsightProAnalyzer
         float instBalance = balDenom > 1e-9 ? (float)Math.Clamp((rmsR - rmsL) / balDenom, -1.0, 1.0) : 0.0f;
         _stereoBalance = _stereoBalance + (instBalance - _stereoBalance) * Math.Clamp(smoothAlpha * 1.2f, 0.1f, 1.0f);
 
-        if (vecIdx == vectorCount)
-        {
-            _vectorL = vecL;
-            _vectorR = vecR;
-        }
-        else
-        {
-            _vectorL = vecL[..vecIdx];
-            _vectorR = vecR[..vecIdx];
-        }
+        _vectorLength = vecIdx;
 
         // Update partial Momentary / ShortTerm if sub-blocks haven't completed yet (short windows)
         UpdatePartialLoudnessEstimateLocked();
@@ -975,8 +971,8 @@ public sealed class InsightProAnalyzer
             StereoCorrelation: _stereoCorrelation,
             PhaseDifferenceDeg: _phaseDifferenceDeg,
             StereoBalance: _stereoBalance,
-            VectorPointsL: _vectorL.Length == 0 ? Array.Empty<float>() : (float[])_vectorL.Clone(),
-            VectorPointsR: _vectorR.Length == 0 ? Array.Empty<float>() : (float[])_vectorR.Clone(),
+            VectorPointsL: _vectorLength == 0 ? Array.Empty<float>() : _vectorL[.._vectorLength],
+            VectorPointsR: _vectorLength == 0 ? Array.Empty<float>() : _vectorR[.._vectorLength],
             SpectrumDb: specCopy,
             SpectrumPeakHoldDb: peakHoldCopy,
             SpectrumFrequenciesHz: freqsCopy,

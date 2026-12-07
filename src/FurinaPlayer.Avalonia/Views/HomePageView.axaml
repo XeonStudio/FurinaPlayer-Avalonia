@@ -160,24 +160,18 @@
                                         Margin="12,0,0,0"
                                         VerticalAlignment="Center">
                                 <Button Classes="dash-pill"
-                                        Padding="10,4"
+                                        Padding="12,5"
                                         FontSize="11.5"
                                         Click="OnAddFilesClick"
                                         ToolTip.Tip="{services:Tr '添加音频'}">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <controls:FluentIcon Kind="FileAdd" IconSize="14" />
-                                        <TextBlock Text="{services:Tr '添加音频'}" VerticalAlignment="Center" />
-                                    </StackPanel>
+                                    <TextBlock Text="{services:Tr '添加音频'}" VerticalAlignment="Center" />
                                 </Button>
                                 <Button Classes="dash-pill"
-                                        Padding="10,4"
+                                        Padding="12,5"
                                         FontSize="11.5"
                                         Click="OnScanFolderClick"
                                         ToolTip.Tip="{services:Tr '扫描文件夹'}">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <controls:FluentIcon Kind="FolderScan" IconSize="14" />
-                                        <TextBlock Text="{services:Tr '扫描文件夹'}" VerticalAlignment="Center" />
-                                    </StackPanel>
+                                    <TextBlock Text="{services:Tr '扫描文件夹'}" VerticalAlignment="Center" />
                                 </Button>
                             </StackPanel>
                         </Grid>
@@ -257,12 +251,9 @@
                         Classes="dash-stat-card"
                         Margin="0,0,6,0"
                         Click="OnStatArtistsClick">
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <controls:FluentIcon Kind="Streaming" IconSize="24" VerticalAlignment="Center" />
-                        <StackPanel Spacing="1">
-                            <TextBlock Text="{Binding ArtistCount}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" />
-                            <TextBlock Text="{services:Tr '艺术家'}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
-                        </StackPanel>
+                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ArtistCount}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                        <TextBlock Text="{services:Tr '艺术家'}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
                     </StackPanel>
                 </Button>
 
@@ -270,12 +261,9 @@
                         Classes="dash-stat-card"
                         Margin="6,0"
                         Click="OnStatAlbumsClick">
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <controls:FluentIcon Kind="Albums" IconSize="24" VerticalAlignment="Center" />
-                        <StackPanel Spacing="1">
-                            <TextBlock Text="{Binding AlbumCount}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" />
-                            <TextBlock Text="{services:Tr '专辑'}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
-                        </StackPanel>
+                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding AlbumCount}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                        <TextBlock Text="{services:Tr '专辑'}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
                     </StackPanel>
                 </Button>
 
@@ -283,12 +271,9 @@
                         Classes="dash-stat-card"
                         Margin="6,0"
                         Click="OnStatTracksClick">
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <controls:FluentIcon Kind="Songs" IconSize="24" VerticalAlignment="Center" />
-                        <StackPanel Spacing="1">
-                            <TextBlock Text="{Binding TrackCount}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" />
-                            <TextBlock Text="{services:Tr '曲目'}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
-                        </StackPanel>
+                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding TrackCount}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                        <TextBlock Text="{services:Tr '曲目'}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
                     </StackPanel>
                 </Button>
 
@@ -296,12 +281,9 @@
                         Classes="dash-stat-card"
                         Margin="6,0,0,0"
                         Click="OnStatFoldersClick">
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <controls:FluentIcon Kind="FolderScan" IconSize="24" VerticalAlignment="Center" />
-                        <StackPanel Spacing="1">
-                            <TextBlock Text="{Binding FolderCount}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" />
-                            <TextBlock Text="{services:Tr '文件夹'}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
-                        </StackPanel>
+                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding FolderCount}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                        <TextBlock Text="{services:Tr '文件夹'}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
                     </StackPanel>
                 </Button>
             </Grid>

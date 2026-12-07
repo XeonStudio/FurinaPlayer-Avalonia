@@ -134,7 +134,7 @@
             </Grid>
 
             <!-- Row 1: Workspace Grid (Sidebar Navigation + Dynamic Page View) -->
-            <Grid Grid.Row="1" ColumnDefinitions="216,*">
+            <Grid Grid.Row="1" ColumnDefinitions="192,*">
                 <!-- Sidebar Navigation Panel -->
                 <Border Grid.Column="0"
                         Background="{DynamicResource SidebarBgBrush}"
@@ -146,86 +146,56 @@
                         <StackPanel Spacing="4">
                             <!-- 1. Home / Library -->
                             <Button x:Name="BtnNavHome" Classes="nav-active" Click="OnNavHomeClick">
-                                <StackPanel Orientation="Horizontal" Spacing="11">
-                                    <controls:FluentIcon Kind="Home" IconSize="19" />
-                                    <TextBlock Text="{services:Tr '首页'}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
+                                <TextBlock Text="{services:Tr '首页'}" FontSize="13.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                             </Button>
 
                             <!-- 2. Albums -->
                             <Button x:Name="BtnNavAlbums" Classes="nav-item" Click="OnNavAlbumsClick">
-                                <StackPanel Orientation="Horizontal" Spacing="11">
-                                    <controls:FluentIcon Kind="Albums" IconSize="19" />
-                                    <TextBlock Text="{services:Tr '专辑'}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
+                                <TextBlock Text="{services:Tr '专辑'}" FontSize="13.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                             </Button>
 
                             <!-- 3. All Songs -->
                             <Button x:Name="BtnNavSongs" Classes="nav-item" Click="OnNavSongsClick">
-                                <StackPanel Orientation="Horizontal" Spacing="11">
-                                    <controls:FluentIcon Kind="Songs" IconSize="19" />
-                                    <TextBlock Text="{services:Tr '全部歌曲'}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
+                                <TextBlock Text="{services:Tr '全部歌曲'}" FontSize="13.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                             </Button>
 
                             <!-- 4. Favorites -->
                             <Button x:Name="BtnNavFavorites" Classes="nav-item" Click="OnNavFavoritesClick">
-                                <StackPanel Orientation="Horizontal" Spacing="11">
-                                    <controls:FluentIcon Kind="Favorites" IconSize="19" />
-                                    <TextBlock Text="{services:Tr '我的收藏'}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
+                                <TextBlock Text="{services:Tr '我的收藏'}" FontSize="13.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                             </Button>
 
                             <!-- 5. Streaming -->
                             <Button x:Name="BtnNavStreaming" Classes="nav-item" Click="OnNavStreamingClick">
-                                <StackPanel Orientation="Horizontal" Spacing="11">
-                                    <controls:FluentIcon Kind="Streaming" IconSize="19" />
-                                    <TextBlock Text="{services:Tr '流媒体音乐'}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
+                                <TextBlock Text="{services:Tr '流媒体音乐'}" FontSize="13.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                             </Button>
 
                             <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="6,4" />
 
                             <!-- 6. Now Playing -->
                             <Button x:Name="BtnNavNowPlaying" Classes="nav-item" Click="OnNavNowPlayingClick">
-                                <StackPanel Orientation="Horizontal" Spacing="11">
-                                    <controls:FluentIcon Kind="NowPlaying" IconSize="19" />
-                                    <TextBlock Text="{services:Tr '正在播放'}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
+                                <TextBlock Text="{services:Tr '正在播放'}" FontSize="13.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                             </Button>
 
                             <!-- 7. Audio Waveform Editor -->
                             <Button x:Name="BtnNavEditor" Classes="nav-item" Click="OnNavEditorClick">
-                                <StackPanel Orientation="Horizontal" Spacing="11">
-                                    <controls:FluentIcon Kind="AudioEditor" IconSize="19" />
-                                    <TextBlock Text="{services:Tr '音频编辑器'}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
+                                <TextBlock Text="{services:Tr '音频编辑器'}" FontSize="13.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                             </Button>
 
                             <!-- 8. DSP Effects & Equalizer -->
                             <Button x:Name="BtnNavDsp" Classes="nav-item" Click="OnNavDspClick">
-                                <StackPanel Orientation="Horizontal" Spacing="11">
-                                    <controls:FluentIcon Kind="DspEffects" IconSize="19" />
-                                    <TextBlock Text="{services:Tr '效果器与DSP设置'}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
+                                <TextBlock Text="{services:Tr '效果器与DSP设置'}" FontSize="13.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                             </Button>
 
                             <!-- 9. Toolbox (格式转换 / 工作台 / 听力检测与黄金听感) -->
                             <Button x:Name="BtnNavConverter" Classes="nav-item" Click="OnNavConverterClick">
-                                <StackPanel Orientation="Horizontal" Spacing="11">
-                                    <controls:FluentIcon Kind="Converter" IconSize="19" />
-                                    <TextBlock Text="{services:Tr '工具箱'}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
+                                <TextBlock Text="{services:Tr '工具箱'}" FontSize="13.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                             </Button>
 
                             <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="6,4" />
 
                             <!-- 10. Settings -->
                             <Button x:Name="BtnNavSettings" Classes="nav-item" Click="OnNavSettingsClick">
-                                <StackPanel Orientation="Horizontal" Spacing="11">
-                                    <controls:FluentIcon Kind="Settings" IconSize="19" />
-                                    <TextBlock Text="{services:Tr '设置'}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
+                                <TextBlock Text="{services:Tr '设置'}" FontSize="13.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                             </Button>
                         </StackPanel>
                     </ScrollViewer>

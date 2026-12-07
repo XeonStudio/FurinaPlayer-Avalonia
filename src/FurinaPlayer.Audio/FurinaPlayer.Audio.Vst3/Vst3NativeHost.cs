@@ -20,6 +20,8 @@ public sealed class Vst3NativeHost
 
 	private readonly ConcurrentDictionary<string, byte[]> _stateCache = new ConcurrentDictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
 
+	private readonly ConcurrentDictionary<string, bool> _pathValidityCache = new ConcurrentDictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+
 	private volatile bool _transportPlaying;
 
 	private long _stateVersion;
@@ -39,7 +41,7 @@ public sealed class Vst3NativeHost
 
 	public string? LoadedPath => _active?.Path;
 
-	public bool IsLoaded => _active != null;
+	public bool IsLoaded => _active != null || _auxInstances.Count > 0;
 
 	public int InChannels => _active?.InChannels ?? 2;
 
@@ -209,8 +211,15 @@ public sealed class Vst3NativeHost
 		{
 			return false;
 		}
-		Vst3NativeInstance? active = _active;
-		return active != null && active.MatchesPath(pluginPath);
+		string key = ResolveCacheKey(pluginPath);
+		lock (_gate)
+		{
+			if (_active != null && _active.MatchesPath(pluginPath))
+			{
+				return true;
+			}
+			return _auxInstances.ContainsKey(key);
+		}
 	}
 
 	private Vst3NativeInstance? CreateInitializedInstance(string pluginPath, double sampleRate, int channels, out string error)
@@ -261,19 +270,44 @@ public sealed class Vst3NativeHost
 			return false;
 		}
 
-		Vst3NativeInstance? existingActive = null;
+		Vst3NativeInstance? existingOrPromoted = null;
+		Vst3NativeInstance? demotedAuxOnPromote = null;
+		bool notifyPromotedSwitch = false;
+		string newKey = ResolveCacheKey(pluginPath);
+
 		lock (_gate)
 		{
 			if (_active != null && _active.MatchesPath(pluginPath))
 			{
-				existingActive = _active;
+				existingOrPromoted = _active;
+			}
+			else if (_auxInstances.Remove(newKey, out Vst3NativeInstance? existingAux))
+			{
+				if (_active != null)
+				{
+					Vst3NativeInstance oldActive = _active;
+					string oldKey = ResolveCacheKey(oldActive.Path);
+					_auxInstances[oldKey] = oldActive;
+					demotedAuxOnPromote = oldActive;
+					notifyPromotedSwitch = true;
+				}
+				_active = existingAux;
+				existingOrPromoted = existingAux;
 			}
 		}
-		if (existingActive != null)
+		if (notifyPromotedSwitch)
 		{
-			if (sampleRate > 0.0 && Math.Abs(existingActive.SampleRate - sampleRate) > 0.5)
+			if (demotedAuxOnPromote != null)
 			{
-				existingActive.UpdateSampleRate(sampleRate);
+				try { demotedAuxOnPromote.CloseEditor(); } catch { }
+			}
+			Unloaded?.Invoke();
+		}
+		if (existingOrPromoted != null)
+		{
+			if (sampleRate > 0.0 && Math.Abs(existingOrPromoted.SampleRate - sampleRate) > 0.5)
+			{
+				existingOrPromoted.UpdateSampleRate(sampleRate);
 			}
 			return true;
 		}
@@ -287,7 +321,6 @@ public sealed class Vst3NativeHost
 		List<Vst3NativeInstance> toDispose = new List<Vst3NativeInstance>(2);
 		Vst3NativeInstance? demotedAux = null;
 		bool notifyUnloaded = false;
-		string newKey = ResolveCacheKey(pluginPath);
 
 		lock (_gate)
 		{
@@ -395,7 +428,7 @@ public sealed class Vst3NativeHost
 		}
 
 		HashSet<string> neededKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-		foreach (Vst3PluginState item in activeNative)
+		foreach (Vst3PluginState item in enabledNative)
 		{
 			neededKeys.Add(ResolveCacheKey(item.Path));
 		}
@@ -423,21 +456,22 @@ public sealed class Vst3NativeHost
 			}
 		}
 
-		if (activeNative.Count > 0 && (currentActive == null || !activeMatchesEnabled))
+		if (enabledNative.Count > 0 && (currentActive == null || !activeMatchesEnabled))
 		{
-			EnsureLoaded(activeNative[0].Path, sampleRate, channels, out _);
+			string primaryPath = activeNative.Count > 0 ? activeNative[0].Path : enabledNative[0].Path;
+			EnsureLoaded(primaryPath, sampleRate, channels, out _);
 		}
 		else if (currentActive != null && sampleRate > 0.0 && Math.Abs(currentActive.SampleRate - sampleRate) > 0.5)
 		{
 			currentActive.UpdateSampleRate(sampleRate);
 		}
 
-		// Ensure aux instances exist for any remaining active plugins not covered by _active
+		// Ensure aux instances exist for all remaining enabled plugins not covered by _active
 		List<string> missingPaths = new List<string>();
 		lock (_gate)
 		{
 			string? activeKey = _active != null ? ResolveCacheKey(_active.Path) : null;
-			foreach (Vst3PluginState item in activeNative)
+			foreach (Vst3PluginState item in enabledNative)
 			{
 				string key = ResolveCacheKey(item.Path);
 				if (activeKey != null && string.Equals(key, activeKey, StringComparison.OrdinalIgnoreCase))
@@ -522,6 +556,40 @@ public sealed class Vst3NativeHost
 		}
 	}
 
+	public void UnloadSingleIfNotInChain(string pluginPath)
+	{
+		if (string.IsNullOrWhiteSpace(pluginPath)) return;
+		string key = ResolveCacheKey(pluginPath);
+		Vst3NativeInstance? toDispose = null;
+		bool notifyUnloaded = false;
+		lock (_gate)
+		{
+			if (_chainKeys.Contains(key))
+			{
+				return;
+			}
+			if (_active != null && _active.MatchesPath(pluginPath))
+			{
+				toDispose = _active;
+				_active = null;
+				notifyUnloaded = true;
+			}
+			else if (_auxInstances.Remove(key, out Vst3NativeInstance? aux))
+			{
+				toDispose = aux;
+			}
+		}
+		if (toDispose != null)
+		{
+			SaveInstanceState(toDispose);
+			if (notifyUnloaded)
+			{
+				Unloaded?.Invoke();
+			}
+			try { toDispose.Dispose(); } catch { }
+		}
+	}
+
 	public void Unload()
 	{
 		Vst3NativeInstance? active;
@@ -569,7 +637,11 @@ public sealed class Vst3NativeHost
 		List<(bool isSimulated, Vst3PluginState plugin, Vst3NativeInstance? instance)> scratch = t_processScratch ??= new List<(bool, Vst3PluginState, Vst3NativeInstance?)>(8);
 		scratch.Clear();
 
-		lock (_gate)
+		if (!Monitor.TryEnter(_gate))
+		{
+			return false;
+		}
+		try
 		{
 			for (int i = 0; i < plugins.Count; i++)
 			{
@@ -578,26 +650,33 @@ public sealed class Vst3NativeHost
 				{
 					continue;
 				}
-				if (string.IsNullOrWhiteSpace(item.Path) || !Vst3Manager.IsValidVst3Path(item.Path))
-				{
-					scratch.Add((true, item, null));
-					continue;
-				}
 				Vst3NativeInstance? match = null;
-				if (_active != null && _active.MatchesPath(item.Path))
+				if (!string.IsNullOrWhiteSpace(item.Path))
 				{
-					match = _active;
-				}
-				else
-				{
-					string key = ResolveCacheKey(item.Path);
-					_auxInstances.TryGetValue(key, out match);
+					if (_active != null && _active.MatchesPath(item.Path))
+					{
+						match = _active;
+					}
+					else
+					{
+						string key = ResolveCacheKey(item.Path);
+						_auxInstances.TryGetValue(key, out match);
+					}
 				}
 				if (match != null)
 				{
 					scratch.Add((false, item, match));
+					continue;
+				}
+				if (string.IsNullOrWhiteSpace(item.Path) || !_pathValidityCache.GetOrAdd(item.Path, static p => Vst3Manager.IsValidVst3Path(p)))
+				{
+					scratch.Add((true, item, null));
 				}
 			}
+		}
+		finally
+		{
+			Monitor.Exit(_gate);
 		}
 
 		bool anyProcessed = false;

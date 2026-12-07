@@ -1,0 +1,48 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{71D6BE4A-B8F4-422F-B20B-2BE00B2330F8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FurinaPlayer.Core", "src\FurinaPlayer.Core\FurinaPlayer.Core.csproj", "{F5C169CA-8415-4521-98A9-A75A74FCC74D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FurinaPlayer.Audio", "src\FurinaPlayer.Audio\FurinaPlayer.Audio.csproj", "{52248C94-1527-41B3-8B13-A267B623DACB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FurinaPlayer.Avalonia", "src\FurinaPlayer.Avalonia\FurinaPlayer.Avalonia.csproj", "{CBCC83FD-9555-4C4C-B8F3-6246E9BEBDBB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FurinaPlayerDspTests", "src\FurinaPlayerDspTests\FurinaPlayerDspTests.csproj", "{52312A44-EAD5-4FF7-9A67-846F9155CAF0}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F5C169CA-8415-4521-98A9-A75A74FCC74D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F5C169CA-8415-4521-98A9-A75A74FCC74D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F5C169CA-8415-4521-98A9-A75A74FCC74D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F5C169CA-8415-4521-98A9-A75A74FCC74D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{52248C94-1527-41B3-8B13-A267B623DACB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{52248C94-1527-41B3-8B13-A267B623DACB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{52248C94-1527-41B3-8B13-A267B623DACB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{52248C94-1527-41B3-8B13-A267B623DACB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CBCC83FD-9555-4C4C-B8F3-6246E9BEBDBB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CBCC83FD-9555-4C4C-B8F3-6246E9BEBDBB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CBCC83FD-9555-4C4C-B8F3-6246E9BEBDBB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CBCC83FD-9555-4C4C-B8F3-6246E9BEBDBB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{52312A44-EAD5-4FF7-9A67-846F9155CAF0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{52312A44-EAD5-4FF7-9A67-846F9155CAF0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{52312A44-EAD5-4FF7-9A67-846F9155CAF0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{52312A44-EAD5-4FF7-9A67-846F9155CAF0}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{F5C169CA-8415-4521-98A9-A75A74FCC74D} = {71D6BE4A-B8F4-422F-B20B-2BE00B2330F8}
+		{52248C94-1527-41B3-8B13-A267B623DACB} = {71D6BE4A-B8F4-422F-B20B-2BE00B2330F8}
+		{CBCC83FD-9555-4C4C-B8F3-6246E9BEBDBB} = {71D6BE4A-B8F4-422F-B20B-2BE00B2330F8}
+		{52312A44-EAD5-4FF7-9A67-846F9155CAF0} = {71D6BE4A-B8F4-422F-B20B-2BE00B2330F8}
+	EndGlobalSection
+EndGlobal

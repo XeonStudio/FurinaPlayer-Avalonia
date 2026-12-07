@@ -52,6 +52,15 @@ public sealed class DspSampleProvider : ISampleProvider
 	public float LatestPhaseCorrelation { get; private set; } = 1f;
 	public float[] LatestVectorPoints { get; private set; } = Array.Empty<float>();
 
+	private const int VectorPairsCount = 64;
+	private const int BandsCount = 64;
+	private readonly float[] _vecBufA = new float[VectorPairsCount * 2];
+	private readonly float[] _vecBufB = new float[VectorPairsCount * 2];
+	private bool _useVecBufA = true;
+	private readonly float[] _bandsBufA = new float[BandsCount];
+	private readonly float[] _bandsBufB = new float[BandsCount];
+	private bool _useBandsBufA = true;
+
 	private const int FftSize = 2048;
 	private readonly float[] _fftRing = new float[FftSize];
 	private int _fftRingPos;
@@ -238,8 +247,9 @@ public sealed class DspSampleProvider : ISampleProvider
 		LatestStereoBalance = LatestStereoBalance * 0.65f + instBal * 0.35f;
 
 		// Extract 64 local-envelope stereo sample pairs [L0, R0, L1, R1, ...] for iZotope Insight 2 Sound Field goniometer
-		const int vecPairs = 64;
-		float[] vec = new float[vecPairs * 2];
+		const int vecPairs = VectorPairsCount;
+		float[] vec = _useVecBufA ? _vecBufA : _vecBufB;
+		_useVecBufA = !_useVecBufA;
 		float normGain = maxVal > 0.00005f ? (0.94f / maxVal) : 0.0f;
 		for (int p = 0; p < vecPairs; p++)
 		{
@@ -292,8 +302,9 @@ public sealed class DspSampleProvider : ISampleProvider
 		}
 
 		int sr = Math.Max(8000, WaveFormat.SampleRate);
-		const int bandsCount = 64;
-		float[] bands = new float[bandsCount];
+		const int bandsCount = BandsCount;
+		float[] bands = _useBandsBufA ? _bandsBufA : _bandsBufB;
+		_useBandsBufA = !_useBandsBufA;
 		const double minFreq = 25.0;
 		double maxFreq = Math.Min(20000.0, sr * 0.485);
 		double logMin = Math.Log10(minFreq);

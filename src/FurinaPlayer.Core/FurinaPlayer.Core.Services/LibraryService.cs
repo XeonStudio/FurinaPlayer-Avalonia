@@ -311,9 +311,17 @@ public class LibraryService : IDisposable
 
 	public async Task<List<Track>> GetAllTracksAsync()
 	{
-		return await (from t in _db.Tracks.AsNoTracking()
-			orderby t.Album, t.DiscNumber, t.TrackNumber
-			select t).ToListAsync();
+		await _dbGate.WaitAsync();
+		try
+		{
+			return await (from t in _db.Tracks.AsNoTracking()
+				orderby t.Album, t.DiscNumber, t.TrackNumber
+				select t).ToListAsync();
+		}
+		finally
+		{
+			_dbGate.Release();
+		}
 	}
 
 	public async Task UpdateTrackIntegrityAsync(long trackId, string? title, string? artist, string? album, string? embeddedLyrics, string? coverPath)
@@ -358,14 +366,31 @@ public class LibraryService : IDisposable
 	}
 	public async Task<Track?> GetTrackByIdAsync(long id)
 	{
-		return await _db.Tracks.FirstOrDefaultAsync((Track t) => t.Id == id);
+		await _dbGate.WaitAsync();
+		try
+		{
+			return await _db.Tracks.FirstOrDefaultAsync((Track t) => t.Id == id);
+		}
+		finally
+		{
+			_dbGate.Release();
+		}
 	}
 
 	public async Task<List<Track>> GetTracksAsync(string? search = null)
 	{
-		List<Track> all = await (from t in _db.Tracks.AsNoTracking()
-			orderby t.Album, t.DiscNumber, t.TrackNumber
-			select t).ToListAsync();
+		List<Track> all;
+		await _dbGate.WaitAsync();
+		try
+		{
+			all = await (from t in _db.Tracks.AsNoTracking()
+				orderby t.Album, t.DiscNumber, t.TrackNumber
+				select t).ToListAsync();
+		}
+		finally
+		{
+			_dbGate.Release();
+		}
 
 		if (string.IsNullOrWhiteSpace(search))
 		{
@@ -440,23 +465,49 @@ public class LibraryService : IDisposable
 
 	public async Task<List<Track>> GetRecentAsync(int limit = 50)
 	{
-		return await (from t in _db.Tracks
-			where t.LastPlayedAt != default(DateTime)
-			orderby t.LastPlayedAt descending
-			select t).Take(limit).ToListAsync();
+		await _dbGate.WaitAsync();
+		try
+		{
+			return await (from t in _db.Tracks.AsNoTracking()
+				where t.LastPlayedAt != default(DateTime)
+				orderby t.LastPlayedAt descending
+				select t).Take(limit).ToListAsync();
+		}
+		finally
+		{
+			_dbGate.Release();
+		}
 	}
 
 	public async Task<List<Track>> GetFavoritesAsync()
 	{
-		return await (from t in _db.Tracks
-			where t.IsFavorite
-			orderby t.AddedAt descending
-			select t).ToListAsync();
+		await _dbGate.WaitAsync();
+		try
+		{
+			return await (from t in _db.Tracks.AsNoTracking()
+				where t.IsFavorite
+				orderby t.AddedAt descending
+				select t).ToListAsync();
+		}
+		finally
+		{
+			_dbGate.Release();
+		}
 	}
 
 	public async Task<List<Album>> GetAlbumsAsync()
 	{
-		return (from t in await _db.Tracks.ToListAsync()
+		List<Track> albumTracks;
+		await _dbGate.WaitAsync();
+		try
+		{
+			albumTracks = await _db.Tracks.AsNoTracking().ToListAsync();
+		}
+		finally
+		{
+			_dbGate.Release();
+		}
+		return (from t in albumTracks
 			group t by (Album: t.Album, AlbumArtist: t.AlbumArtist) into g
 			select new Album
 			{
@@ -571,39 +622,55 @@ public class LibraryService : IDisposable
 
 	public async Task<int> RemoveMissingFilesAsync()
 	{
-		List<Track> list = await _db.Tracks.ToListAsync();
-		int removed = 0;
-		foreach (Track item in list)
+		await _dbGate.WaitAsync();
+		try
 		{
-			if (!File.Exists(item.FilePath))
+			List<Track> list = await _db.Tracks.ToListAsync();
+			int removed = 0;
+			foreach (Track item in list)
 			{
-				_db.Tracks.Remove(item);
-				removed++;
+				if (!File.Exists(item.FilePath))
+				{
+					_db.Tracks.Remove(item);
+					removed++;
+				}
 			}
-		}
-		if (removed > 0)
-		{
-			await _dbGate.WaitAsync();
-			try
+			if (removed > 0)
 			{
 				await _db.SaveChangesAsync();
 			}
-			finally
-			{
-				_dbGate.Release();
-			}
+			return removed;
 		}
-		return removed;
+		finally
+		{
+			_dbGate.Release();
+		}
 	}
 
 	public async Task<int> CountAsync()
 	{
-		return await _db.Tracks.CountAsync();
+		await _dbGate.WaitAsync();
+		try
+		{
+			return await _db.Tracks.CountAsync();
+		}
+		finally
+		{
+			_dbGate.Release();
+		}
 	}
 
 	public async Task<List<Playlist>> GetPlaylistsAsync()
 	{
-		return await _db.Playlists.ToListAsync();
+		await _dbGate.WaitAsync();
+		try
+		{
+			return await _db.Playlists.AsNoTracking().ToListAsync();
+		}
+		finally
+		{
+			_dbGate.Release();
+		}
 	}
 
 	public async Task SavePlaylistAsync(Playlist playlist)

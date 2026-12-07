@@ -5345,24 +5345,24 @@ public sealed class DspViewModel : ViewModelBase
         }
     }
 
-    private void DisableOtherVst3Plugins(Vst3PluginItemViewModel? keep)
+    private void DisableAllVst3Plugins()
     {
         foreach (var item in Vst3Plugins)
         {
-            if (ReferenceEquals(item, keep)) continue;
             item.SetFlagsSilent(false, false);
         }
     }
 
-    private void CloseMismatchedVst3Editor(string? targetPath)
+    private string FormatActiveVst3ChainSummary()
     {
-        var active = _vst3EditorWindow;
-        if (active == null) return;
-        if (string.IsNullOrWhiteSpace(targetPath) ||
-            !string.Equals(active.PluginPath, targetPath, StringComparison.OrdinalIgnoreCase))
+        var active = Vst3Plugins.Where(p => p.IsActive).ToList();
+        if (active.Count == 0)
         {
-            CloseVst3EditorInternal(updateStatus: false);
+            return string.Empty;
         }
+        return active.Count == 1
+            ? active[0].Name
+            : $"{active.Count} 个串联 ({string.Join(" → ", active.Select(p => p.Name))})";
     }
 
     public void ToggleVst3PluginEnabled(Vst3PluginItemViewModel? item)
@@ -5371,12 +5371,13 @@ public sealed class DspViewModel : ViewModelBase
         bool nextEnabled = !item.Enabled;
         if (nextEnabled)
         {
-            DisableOtherVst3Plugins(item);
-            CloseMismatchedVst3Editor(item.Path);
             item.SetFlagsSilent(true, false);
             SelectedVst3Plugin = item;
             SyncVst3Chain();
-            Vst3StatusText = $"已启用插件：{item.Name}，实时处理当前音频流";
+            int activeCount = Vst3Plugins.Count(p => p.IsActive);
+            Vst3StatusText = activeCount > 1
+                ? $"已启用插件：{item.Name}，当前串联 {activeCount} 个 VST3 插件共同处理音频流"
+                : $"已启用插件：{item.Name}，实时处理当前音频流";
         }
         else
         {
@@ -5391,7 +5392,10 @@ public sealed class DspViewModel : ViewModelBase
             {
                 try { Vst3NativeHost.Instance.Unload(); } catch { }
             }
-            Vst3StatusText = $"已停用插件：{item.Name}";
+            int activeCount = Vst3Plugins.Count(p => p.IsActive);
+            Vst3StatusText = activeCount > 0
+                ? $"已停用插件：{item.Name}（剩余 {activeCount} 个插件继续运行）"
+                : $"已停用插件：{item.Name}";
         }
         Vst3RackStateSynced?.Invoke();
     }
@@ -5401,8 +5405,6 @@ public sealed class DspViewModel : ViewModelBase
         if (item == null) return;
         if (!item.Enabled)
         {
-            DisableOtherVst3Plugins(item);
-            CloseMismatchedVst3Editor(item.Path);
             item.SetFlagsSilent(true, true);
             SelectedVst3Plugin = item;
             SyncVst3Chain();
@@ -5411,11 +5413,6 @@ public sealed class DspViewModel : ViewModelBase
         else
         {
             bool nextBypass = !item.Bypass;
-            if (!nextBypass)
-            {
-                DisableOtherVst3Plugins(item);
-                CloseMismatchedVst3Editor(item.Path);
-            }
             item.SetFlagsSilent(true, nextBypass);
             SelectedVst3Plugin = item;
             SyncVst3Chain();
@@ -5428,18 +5425,46 @@ public sealed class DspViewModel : ViewModelBase
 
     public void ToggleActiveVst3Bypass()
     {
-        var active = Vst3Plugins.FirstOrDefault(p => p.Enabled);
-        if (active == null)
+        var enabled = Vst3Plugins.Where(p => p.Enabled).ToList();
+        if (enabled.Count == 0)
         {
             SetVst3StatusText("当前没有已启用的插件可供旁通");
             return;
         }
-        ToggleVst3PluginBypass(active);
+        bool anyRunning = enabled.Any(p => !p.Bypass);
+        bool nextBypass = anyRunning;
+        foreach (var plugin in enabled)
+        {
+            plugin.SetFlagsSilent(true, nextBypass);
+        }
+        SyncVst3Chain();
+        Vst3StatusText = nextBypass
+            ? $"已全部旁通 {enabled.Count} 个已启用插件"
+            : $"已恢复 {enabled.Count} 个插件串联处理";
+        Vst3RackStateSynced?.Invoke();
+    }
+
+    public void MoveVst3Plugin(Vst3PluginItemViewModel? item, int delta)
+    {
+        if (item == null || delta == 0) return;
+        int idx = Vst3Plugins.IndexOf(item);
+        if (idx < 0) return;
+        int targetIdx = Math.Clamp(idx + delta, 0, Vst3Plugins.Count - 1);
+        if (targetIdx == idx) return;
+
+        Vst3Plugins.Move(idx, targetIdx);
+        SelectedVst3Plugin = item;
+        SyncVst3Chain();
+        string chainSummary = FormatActiveVst3ChainSummary();
+        Vst3StatusText = string.IsNullOrEmpty(chainSummary)
+            ? $"已调整插槽顺序：{item.Name} (#{targetIdx + 1:00})"
+            : $"已更新串联顺序：{chainSummary}";
+        Vst3RackStateSynced?.Invoke();
     }
 
     public void UnloadAllVst3Plugins()
     {
-        DisableOtherVst3Plugins(null);
+        DisableAllVst3Plugins();
         CloseVst3EditorInternal(updateStatus: false);
         SyncVst3Chain();
         if (Vst3NativeHost.Instance.IsLoaded)
@@ -5481,7 +5506,7 @@ public sealed class DspViewModel : ViewModelBase
         }
         else if (Vst3NativeHost.Instance.IsLoadedFor(item.Path))
         {
-            try { Vst3NativeHost.Instance.CloseEditor(); } catch { }
+            try { Vst3NativeHost.Instance.UnloadSingleIfNotInChain(item.Path); } catch { }
         }
         Vst3Plugins.Remove(item);
         if (ReferenceEquals(SelectedVst3Plugin, item))
@@ -5513,16 +5538,14 @@ public sealed class DspViewModel : ViewModelBase
             string.Equals(_vst3EditorWindow.PluginPath, target.Path, StringComparison.OrdinalIgnoreCase))
         {
             _vst3EditorWindow.BringToFront();
-            DisableOtherVst3Plugins(target);
             target.SetFlagsSilent(true, false);
             SyncVst3Chain();
             SetVst3StatusText($"已将插件原生界面置前：{target.Name}");
             return;
         }
 
-        var snapshot = Vst3Plugins
-            .Select(p => (Plugin: p, p.Enabled, p.Bypass))
-            .ToList();
+        bool prevEnabled = target.Enabled;
+        bool prevBypass = target.Bypass;
 
         try
         {
@@ -5530,11 +5553,8 @@ public sealed class DspViewModel : ViewModelBase
             var editor = Vst3EditorWindow.Open(target.Path, EngineSampleRate, 2, _vst3OwnerHwnd, out string error);
             if (editor == null)
             {
-                foreach (var prev in snapshot)
-                {
-                    bool stillLoaded = Vst3NativeHost.Instance.IsLoadedFor(prev.Plugin.Path);
-                    prev.Plugin.SetFlagsSilent(stillLoaded && prev.Enabled, stillLoaded && prev.Bypass);
-                }
+                bool stillLoaded = Vst3NativeHost.Instance.IsLoadedFor(target.Path);
+                target.SetFlagsSilent(stillLoaded && prevEnabled, stillLoaded && prevBypass);
                 SyncVst3Chain();
                 SetVst3StatusText($"打开插件界面失败：{error}");
                 return;
@@ -5543,10 +5563,12 @@ public sealed class DspViewModel : ViewModelBase
             _vst3EditorWindow = editor;
             string pluginName = target.Name;
             editor.Closed += () => OnVst3EditorClosed(editor, pluginName);
-            DisableOtherVst3Plugins(target);
             target.SetFlagsSilent(true, false);
             SyncVst3Chain();
-            SetVst3StatusText($"已打开插件原生界面：{target.Name}，实时处理当前音频流");
+            int activeCount = Vst3Plugins.Count(p => p.IsActive);
+            SetVst3StatusText(activeCount > 1
+                ? $"已打开插件原生界面：{target.Name}（当前共 {activeCount} 个 VST3 插件串联运行）"
+                : $"已打开插件原生界面：{target.Name}，实时处理当前音频流");
         }
         catch (Exception ex)
         {
